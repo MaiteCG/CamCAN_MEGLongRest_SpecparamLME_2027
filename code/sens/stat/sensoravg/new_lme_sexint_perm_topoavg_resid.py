@@ -41,7 +41,7 @@ DATA_DIR = Path(dirs.mysandboxdatadir)
 
 STATS_DIR = DATA_DIR / "BIDS_long_p5_rest_arm1" / "derivatives" / "aperiodic_filt0.1-145Hz_fs300Hz_trans_z44mm" / "stats"
 
-ICSELECTION = 'ecg04eog08' # set to 'ecg04eog08' for clean data, 'eog08' for data with only EOG removed, 'allbutecg04' for data with only ECG components in, all brain and EOG data removed.
+ICSELECTION = 'allbutecg04' # set to 'ecg04eog08' for clean data, 'eog08' for data with only EOG removed, 'allbutecg04' for data with only ECG components in, all brain and EOG data removed.
 
 DOINTERPOLATION = True # whether to use the interpolated data (True) or the original data (False)
 SINTERP = '' if DOINTERPOLATION else '_nointerp'
@@ -70,14 +70,14 @@ SOURCE_N_PERM = 10000 # number used by new_lmeF_perm_topo.py (source folder only
 
 POSTFIX = '' #'_peakminustotalnoise' if logdiff else ''
 
-if ICSELECTION == 'ecg04eog08' and DOINTERPOLATION==True and IGNORENOISEPEAK==False and LOGDIFF==False and TORATIO=='':
+if ICSELECTION in ['ecg04eog08'] and DOINTERPOLATION==True and IGNORENOISEPEAK==False and LOGDIFF==False and TORATIO=='':
     LOAD_FOLDER = f'lmeF_tfce_{FITTING_PARAM}{WITHKNEE}_{BANDSDIV}{WITHOFFSET_STR}{SINTERP}{SIGNORENOISEPEAKS}_{SOURCE_N_PERM}rand'
 else:
     LOAD_FOLDER = f'lmeF_tfce_{FITTING_PARAM}{WITHKNEE}_{BANDSDIV}{WITHOFFSET_STR}{SINTERP}{SIGNORENOISEPEAKS}_{ICSELECTION}{TORATIO}{POSTFIX}_{SOURCE_N_PERM}rand'
 
 
 # LOAD_DIR = STATS_DIR / LOAD_FOLDER
-SOURCE_STATS_DIR = STATS_DIR / 'topo' / LOAD_FOLDER
+SOURCE_STATS_DIR = STATS_DIR / 'topo' / LOAD_FOLDER.replace(f'_{ICSELECTION}', '')
 
 PROC = 'filt' + ICSELECTION #'sss' #'clean'
 
@@ -139,6 +139,7 @@ EXCLUSION_SUFFIX = '' if REMOVE_SUBJECTS_BY is None else f'_{REMOVE_SUBJECTS_BY}
 SAVE_FOLDER = (LOAD_FOLDER.replace('lmeF_tfce_', f'lme_sexint_resid{EXCLUSION_SUFFIX}_maxT_')
                .replace(f'_{SOURCE_N_PERM}rand', f'_{N_PERM}rand')
                .replace('_ecg04eog08', ''))
+LOAD_FOLDER.replace(f'_{ICSELECTION}', '')
 SAVE_DIR = (STATS_DIR / 'topoavg' / SAVE_FOLDER
             / (f"{Path(SELECTION_STATS_FILE).stem.replace('corrected_', 'mcc_').replace('allparams', 'allpar')}_p{SELECTION_P_THRESHOLD:g}"
                + ('_f_w' if AVERAGE_METHOD == 'f_weighted' else '')))
