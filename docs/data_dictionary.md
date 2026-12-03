@@ -198,3 +198,41 @@ The plot rounds band totals only for inset text. Theta is [4,8), alpha [8,12),
 beta [12,30), gamma [30,infinity); subbands are [8,10), [10,12), [12,20) and
 [20,30). The 30-Hz bin belongs to gamma. An exact strictly-greater-than-30-Hz
 cutoff cannot be recovered from these binned data.
+
+## Supplementary Figure S07 empty-room spectra
+
+`data/figure_source_data/supplementary/figure_s07_source_data.tsv` is an unchanged
+copy of the 2026 `data/supp_figure08_source_data.tsv`. It contains 79 frequency
+rows from 1 to 40 Hz and these columns:
+
+| Column | Meaning |
+| --- | --- |
+| `freqs` | Frequency in Hz |
+| `phase_2_spectrum` | Mean empty-room gradiometer PSD at baseline |
+| `phase_5_spectrum` | Mean empty-room gradiometer PSD at follow-up |
+| `spectra_sem` | Population SD (`ddof=0`) of paired P5−P2 spectra divided by sqrt(n_subjects) |
+| `chan_units` | Power units, `(T/m)²/Hz` in the copied data |
+
+Within each participant/phase, epochs are averaged before interpolation over
+21.9–23.9 Hz, then channels are averaged. Phase means weight participants
+equally. Both curves use the same paired-difference SEM shading. Normalisation
+is disabled by default; no further log transformation or rounding is applied.
+
+## Supplementary Table S02 empty-room statistics
+
+`data/tables_source_data/supplementary/table_s02_source_data.tsv` contains 51
+gradiometer rows from the configured empty-room `corrected_stats.tsv`: the
+`A0`, `dA` and `A0:dA` effects for each of 17 parameters. Intercept, sex and
+sex-by-age interaction rows are excluded. It retains every source column, including
+`Variable`, `Effect`, estimates, SE, df, T, sample counts and both corrected-p
+columns. A `parameter` column supplies canonical parameter names, replacing
+`_peak_freq` with `_peak_frequency` and omitting the `_grad` suffix. The original
+`Variable` names are preserved separately. Numerical strings and missing values
+are copied without conversion or rounding.
+
+`Corrected_p` is the effect-specific max-absolute-T correction across all included
+parameters and channel types. `Corrected_p_megtype` uses the channel-type-specific
+family. To match the supplied reference, the S02 formatter displays
+`Corrected_p_megtype`, alongside the original `P-val`, for `A0`, `dA` and `A0:dA`.
+It selects that column explicitly without modifying either saved correction.
+Sex-related terms remain in the original external statistics file only.

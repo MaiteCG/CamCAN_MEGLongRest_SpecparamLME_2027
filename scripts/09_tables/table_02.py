@@ -50,9 +50,13 @@ def format_number(value):
     return "0" if rounded == 0 else result
 
 
-def read_age_effects(path, parameter="exponent"):
-    """Validate and return three age effects for the requested spectral parameter."""
-    numeric_columns = ("Estimate", "SE", "T-stat", "DF", "P-val", "Corrected_p")
+def read_age_effects(path, parameter="exponent", corrected_p_column="Corrected_p"):
+    """Validate three age effects, selecting an explicitly named saved correction.
+
+    Return the selected p-values under Corrected_p for the formatters. The
+    default preserves the correction column used by Tables 2, 3 and 4.
+    """
+    numeric_columns = ("Estimate", "SE", "T-stat", "DF", "P-val", corrected_p_column)
     required = {"Effect", "parameter", *numeric_columns}
     effects = {}
     with path.open(newline="") as stream:
@@ -74,6 +78,8 @@ def read_age_effects(path, parameter="exponent"):
                 raise ValueError(f"{path}: missing or nonnumeric values for {effect}") from error
             if not all(math.isfinite(value) for value in values.values()):
                 raise ValueError(f"{path}: nonfinite values for {effect}")
+            if corrected_p_column != "Corrected_p":
+                values["Corrected_p"] = values.pop(corrected_p_column)
             if values["SE"] < 0 or values["DF"] <= 0:
                 raise ValueError(f"{path}: invalid SE or df for {effect}")
             if not all(0 <= values[name] <= 1 for name in ("P-val", "Corrected_p")):

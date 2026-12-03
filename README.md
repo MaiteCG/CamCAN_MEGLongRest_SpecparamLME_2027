@@ -55,10 +55,12 @@ scripts/
 │   │       ├── prepare_figure_s03_source_data.py
 │   │       ├── prepare_figure_s04_source_data.py
 │   │       ├── prepare_figure_s05_source_data.py
-│   │       └── prepare_figure_s06_source_data.py
+│   │       ├── prepare_figure_s06_source_data.py
+│   │       └── prepare_figure_s07_source_data.py
 │   └── tables/
 │       ├── prepare_table_02_03_04_source_data.py
-│       └── supplementary/          # Reserved; contains .gitkeep
+│       └── supplementary/
+│           └── prepare_table_s02_source_data.py
 ├── 08_figures/
 │   ├── figure_01.py
 │   ├── figure_02.py
@@ -69,13 +71,15 @@ scripts/
 │       ├── figure_s03.py
 │       ├── figure_s04.py
 │       ├── figure_s05.py
-│       └── figure_s06.py
+│       ├── figure_s06.py
+│       └── figure_s07.py
 ├── 09_tables/
 │   ├── table_01.py
 │   ├── table_02.py
 │   ├── table_03.py
 │   ├── table_04.py
-│   └── supplementary/              # Reserved; contains .gitkeep
+│   └── supplementary/
+│       └── table_s02.py
 └── common/
     └── dataset.py                   # Participant and age helpers
 data/
@@ -88,7 +92,7 @@ data/
 │   ├── figure_04_parcel_statistics.tsv
 │   ├── figure_04_parcel_averages.tsv
 │   ├── figure_04_age_effect_statistics.tsv
-│   └── supplementary/              # S02–S06 source CSVs and TSVs
+│   └── supplementary/              # S02–S07 source CSVs and TSVs
 ├── fieldtrip/
 │   └── template/
 │       └── layout/
@@ -117,7 +121,9 @@ data/
     ├── table_04_beta_frequency_basic.tsv
     ├── table_04_beta_frequency_emptyroom.tsv
     ├── table_04_beta_frequency_cardiac.tsv
-    └── table_04_beta_frequency_sixcovariate.tsv
+    ├── table_04_beta_frequency_sixcovariate.tsv
+    └── supplementary/              # S02 empty-room gradiometer statistics
+        └── table_s02_source_data.tsv
 results/
 ├── statistical_results/             # Reserved; currently empty
 ├── figures/
@@ -131,7 +137,8 @@ results/
     ├── Table_02.tsv
     ├── Table_03.tsv
     ├── Table_04.tsv
-    └── supplementary/              # Reserved; currently empty
+    └── supplementary/
+        └── Table_S02.tsv
 config/                              # Placeholder only; contains .gitkeep
 docs/                                # Workflow, data dictionary and migration records
 └── archive/initial_scaffold/         # Historical generic application scaffold

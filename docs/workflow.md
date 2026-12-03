@@ -386,3 +386,68 @@ are skipped and logged, and the number processed is printed. Existing exports
 are skipped by default (`OVERWRITE=False`). No fitting or permutations are run.
 The copied TSVs were not regenerated during migration. Preparation needs
 NumPy/pandas; plotting needs pandas/Matplotlib.
+
+## Supplementary Figure S07
+
+The 2026 `results/supp_figure08_source_data.ipynb` and
+`results/supp_figure08_script.ipynb` correspond to S07 in this repository.
+The existing `data/supp_figure08_source_data.tsv` was copied unchanged as
+`data/figure_source_data/supplementary/figure_s07_source_data.tsv`.
+Plot from that copy with:
+
+```bash
+python scripts/08_figures/supplementary/figure_s07.py
+```
+
+This saves `results/figures/supplementary/Figure_S07.png` at 300 dpi with Nimbus
+Sans, reproducing the empty-room phase means and shared paired-difference SEM
+shading. For future source regeneration, configure external `DATA_DIR` and run:
+
+```bash
+python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s07_source_data.py
+```
+
+Preparation reads the repository subject/arm list and each phase's
+`mne-bids-pipeline_erm_filt0.1-145Hz_fs300Hz/sub-{subject}/meg/`
+`sub-{subject}_task-noise_proc-filt_desc-dur50sepo2sWL_psd.hdf5` under the
+external BIDS derivative roots. It selects gradiometers and 1–40 Hz, averages
+epochs, interpolates 21.9–23.9 Hz, averages channels, then averages participants
+within phase. Normalisation is disabled. It preserves the notebook's paired
+P5−P2 SEM using NumPy `std(ddof=0)/sqrt(n_subjects)`; this differs from a sample
+SD convention and is intentionally unchanged. Regeneration replaces the TSV.
+Preparation needs MNE, NumPy, pandas and specparam; plotting needs pandas and
+Matplotlib. Neither workflow was run during migration.
+
+## Supplementary Table S02
+
+Two scripts are prepared for empty-room parameter age-effect statistics:
+
+```bash
+python scripts/07_prepare_source_data/tables/supplementary/prepare_table_s02_source_data.py
+python scripts/09_tables/supplementary/table_s02.py
+```
+
+The preparation script reads the combined empty-room `corrected_stats.tsv` from
+`/imaging/camcan/sandbox/mc06/data/BIDS_long_p5_rest_arm1/derivatives/aperiodic_filt0.1-145Hz_fs300Hz/stats/new/lme_maxT_finley_2betas_filt_emptyroom_10000rand_resid/`.
+It selects gradiometers (`MEGTYPE="grad"`) and only `A0`, `dA` and `A0:dA`
+effects, excluding intercept, sex and sex-by-age interaction rows. All original
+statistical columns are retained. It adds a
+canonical `parameter` column, mapping sensor `*_peak_freq_grad` names to
+`*_peak_frequency` for compatibility with the table formatter. Statistical
+values remain unchanged, including both `Corrected_p` and `Corrected_p_megtype`.
+
+The exporter saves one 51-row file to
+`data/tables_source_data/supplementary/table_s02_source_data.tsv`: exponent, plus power
+and peak frequency for theta, alpha, beta and gamma, including low/high alpha
+and low/high beta subbands. Every parameter subset is checked before writing.
+The formatter writes `results/tables/supplementary/Table_S02.tsv`, with parameter
+sections and `A0`, `dA`, `A0:dA` rows. It reuses the numerical precision for
+estimates/SE, T/df and p-values from Tables 2 and 3, with plain-text cells.
+To match the supplied gradiometer reference, the formatter explicitly selects
+`CORRECTED_P_COLUMN="Corrected_p_megtype"`, the correction across parameters
+within channel type, separately for each effect. The source file also retains
+`Corrected_p`, the correction across parameters and both channel types; it is
+not displayed in this table. No correction is recomputed. Output headings,
+parameter order and plain-text p-values follow the supplied reference, without
+model labels or significance markers. All 51 age-effect rows were compared
+against the reference values when generating `Table_S02.tsv`.
