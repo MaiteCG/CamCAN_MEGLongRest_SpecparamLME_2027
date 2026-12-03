@@ -124,7 +124,7 @@ AVERAGE_METHOD = 'f_weighted' #'mean' # 'mean' or
 # Raw model-comparison F statistics; independent of which corrected TSV selects parcels.
 F_WEIGHTS_STATS_FILE = 'observed_f_stats.tsv'
 
-REMOVE_SUBJECTS_BY = None # 'mmse' # 'sleep' # None
+REMOVE_SUBJECTS_BY = 'sleep' # 'mmse' # 'sleep' # None
 if REMOVE_SUBJECTS_BY == 'mmse':
     EXCLUDED_SUBJECTS = ['CC620918', 'CC621283', 'CC220107']
     print(f"Excluding subjects with MMSE <= 24 or ACE-R <=88: {EXCLUDED_SUBJECTS}")
