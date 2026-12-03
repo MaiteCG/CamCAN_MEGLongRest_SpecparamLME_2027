@@ -1,37 +1,34 @@
-"""Figure 3 R1: longitudinal parcel power spectra within baseline-age tertiles.
+"""Plot Figure 3 from prepared total and periodic parcel-mean spectra.
 
-Derived from camcan_meglongrest_specparamlme_2026/results/figure03_script.ipynb.
-Columns show Young, Middle, and Old groups; rows show interpolated total and
-log10(total/aperiodic) parcel power. Inputs are the wide mean-PSD TSV tables
-in this script's folder. Age factors come from dataset.get_agefactors_df
-through the shared Figure 2 R1 loader, with the same paired cohort and tertiles.
+Derived from figure03_R1_script.py. Reuse figure_02.load_figure_data to read
+both spectra under data/figure_source_data/ and ages from
+data/common/meglong_rest_age.tsv. Columns show Young, Middle and Old
+baseline-age tertiles; rows show total and log10(total/aperiodic) power.
+Total spectra are normalised over 2–40 Hz when NORMALIZE_PSD=True.
 
-Normalize total power separately per subject/session by its trapezoidal integral
-over 2-40 Hz when NORMALIZE_PSD=True. Periodic log-ratio values are used directly.
+Run from the repository root:
+    python scripts/08_figures/figure_03.py
+
+Save results/figures/Figure_03.png at 300 dpi using Nimbus Sans.
 """
-
-from pathlib import Path
-import sys
 
 import matplotlib.pyplot as plt
 
-CODE_DIR = Path(__file__).resolve().parents[1]
-if str(CODE_DIR) not in sys.path:
-    sys.path.insert(0, str(CODE_DIR))
-
-from source.figure02_R1_script import (
-    AGE_GROUPS, DATA_DIR, FREQUENCY_RANGE, load_figure_data,
+from figure_02 import (
+    AGE_GROUPS, DATA_DIR, FIGURES_DATA_DIR, FREQUENCY_RANGE, REPOSITORY_ROOT,
+    load_figure_data,
 )
 
-FIGURES_DATA_DIR = Path(__file__).resolve().parent
-FIGURE_PATH = FIGURES_DATA_DIR / "Figure03_R1.png"
+FIGURE_PATH = REPOSITORY_ROOT / "results/figures/Figure_03.png"
 NORMALIZE_PSD = True
 PHASES = (("P5", "orange", "Phase 5"), ("P2", "royalblue", "Phase 2"))
 
 
 def plot_figure(components, groups):
     """Plot individual spectra and phase means within each baseline-age group."""
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 8})
+    plt.rcParams.update({"font.size": 8})
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = ["Nimbus Sans"]
     fig, axes = plt.subplots(
         2, len(AGE_GROUPS), figsize=(7.2, 5), sharey="row",
         gridspec_kw={"wspace": 0.1, "hspace": 0.3, "left": 0.12,
@@ -60,7 +57,7 @@ def plot_figure(components, groups):
     return fig
 
 
-def main(show=True):
+def main(show=False):
     components, ages, groups = load_figure_data(
         figures_data_dir=FIGURES_DATA_DIR, data_dir=DATA_DIR,
         normalize_psd=NORMALIZE_PSD,

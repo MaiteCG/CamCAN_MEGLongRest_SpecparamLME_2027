@@ -1,17 +1,16 @@
-"""Figure 2 R1: cross-sectional and longitudinal parcel-mean power spectra.
+"""Plot Figure 2 from prepared total and periodic parcel-mean spectra.
 
-Derived from camcan_meglongrest_specparamlme_2026/results/figure02_script.ipynb.
-Read interpolated total and log-adjusted TSV tables from this script's folder.
-Use dataset.get_agefactors_df for baseline age (A0) and elapsed age (dA).
+Derived from figure02_R1_script.py. Read the two spectra tables from
+data/figure_source_data/ and ages from data/common/meglong_rest_age.tsv.
+Preserve the original four-panel comparison, baseline-age tertiles and
+2–40 Hz frequency range. With NORMALIZE_PSD=True, divide each total spectrum
+by its trapezoidal integral over that range before averaging. Periodic values
+are already log10(total/aperiodic) and receive no further transformation.
 
-As in the notebook, left panels compare Young and Old baseline-age tertiles,
-averaging P2/P5 within each subject. Right panels compare P2 and P5 across all
-three age groups. These are descriptive curves, not fitted statistical effects.
-Optionally normalize each subject/session's interpolated total spectrum by its
-trapezoidal integral over the selected 2-40 Hz bins, before group/session averaging.
-Adjusted power is
-the supplied log10(total/aperiodic), with no additional log transform. Restrict display
-to 2-40 Hz, retaining each component's own frequency bins.
+Run from the repository root:
+    python scripts/08_figures/figure_02.py
+
+Save results/figures/Figure_02.png at 300 dpi using Nimbus Sans.
 """
 
 from pathlib import Path
@@ -21,16 +20,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-CODE_DIR = Path(__file__).resolve().parents[1]
-if str(CODE_DIR) not in sys.path:
-    sys.path.insert(0, str(CODE_DIR))
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS_DIR = REPOSITORY_ROOT / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 
-from source.dataset import get_agefactors_df
-from maipy import mcgdirs as dirs
+from common.dataset import get_agefactors_df
 
-DATA_DIR = Path(dirs.mysandboxdatadir)
-FIGURES_DATA_DIR = Path(__file__).resolve().parent
-FIGURE_PATH = FIGURES_DATA_DIR / "Figure02_R1.png"
+DATA_DIR = REPOSITORY_ROOT / "data/common"
+FIGURES_DATA_DIR = REPOSITORY_ROOT / "data/figure_source_data"
+FIGURE_PATH = REPOSITORY_ROOT / "results/figures/Figure_02.png"
 SESSIONS = ("P2", "P5")
 AGE_GROUPS = ("Young", "Middle", "Old")
 FREQUENCY_RANGE = (2.0, 40.0)
@@ -86,11 +85,11 @@ def load_figure_data(*, figures_data_dir=None, data_dir=None, normalize_psd=None
     figures_data_dir = FIGURES_DATA_DIR if figures_data_dir is None else Path(figures_data_dir)
     data_dir = DATA_DIR if data_dir is None else Path(data_dir)
     total, total_freqs = load_psd_table(
-        figures_data_dir / "total_interpolated_parcel_mean_psds.tsv",
+        figures_data_dir / "figures_02_03_total_parcel_power.tsv",
         total=True, normalize_psd=normalize_psd,
     )
     adjusted, adjusted_freqs = load_psd_table(
-        figures_data_dir / "aperiodic_adjusted_log_parcel_mean_psds.tsv"
+        figures_data_dir / "figures_02_3_periodic_parcel_power.tsv"
     )
     if not total.index.equals(adjusted.index):
         raise ValueError("Total and adjusted PSD tables must contain the same subject/session rows.")
@@ -124,7 +123,9 @@ def load_figure_data(*, figures_data_dir=None, data_dir=None, normalize_psd=None
 
 def plot_figure(components, groups):
     """Reproduce the notebook's four-panel layout using parcel mean spectra."""
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 8})
+    plt.rcParams.update({"font.size": 8})
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = ["Nimbus Sans"]
     fig, axes = plt.subplots(
         2, 2, figsize=(7.2, 5), sharey="row",
         gridspec_kw={"wspace": 0.1, "hspace": 0.3, "left": 0.12,
@@ -165,7 +166,7 @@ def plot_figure(components, groups):
     return fig
 
 
-def main(show=True):
+def main(show=False):
     components, ages, groups = load_figure_data()
     summary = ages.copy()
     summary["age"] = summary["A0"] + summary["dA"]

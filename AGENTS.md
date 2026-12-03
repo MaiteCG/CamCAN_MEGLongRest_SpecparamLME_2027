@@ -60,63 +60,89 @@ If a potential error is identified in any of these procedures, explain the probl
 
 ## 4. Repository organisation
 
-The current checkout uses the following structure. Preserve these existing names, including the retained nested `stat/` and `source/04_stat/` directories; this is a map of the implementation, not an instruction to reorganise it.
+The current checkout uses the following structure. Preserve these existing names, including `sources/` in data preparation and spectral parameterisation and `source/` in statistical analyses; this is a map of the implementation, not an instruction to reorganise it. Generated caches and operating-system files are omitted. Output files listed below are present locally; generated results are ignored by Git.
 
 ```text
 scripts/
 ├── 01_preprocessing_sensors/
-│   ├── meg/                          # Custom cleaning and ICA scripts
+│   ├── meg/                          # Custom cleaning and ICA
 │   │   └── mnebids/                  # Rest preprocessing configuration
 │   └── emptyroom/mnebids/            # Empty-room preprocessing configuration
 ├── 02_preprocessing_sources/
-│   ├── 01_prep_bem_forward/          # Anatomy/forward configuration and job launcher
+│   ├── prep_bem_forward/             # Anatomy/forward configuration and launcher
 │   └── bad_epochs_stier_4s.py        # Source epoch selection
 ├── 03_power_spectra/
 │   ├── psd_rest.py                   # Sensor spectra
 │   ├── psd_ecg.py                    # ECG preprocessing and spectra
 │   ├── psd_emptyroom.py              # Empty-room spectra
-│   └── 02_lcmv_parcels_psd/          # Source reconstruction and parcel spectra
+│   └── lcmv_parcels_psd/             # Source reconstruction and parcel spectra
 │       └── enigma_rest/              # Rest-specific processing implementation
 ├── 04_spectral_parameterisation/
 │   ├── sources/                     # Parcel spectral fitting and band assignment
-│   ├── sens/specparam/              # Sensor fits, components, group tables and JSON
-│   ├── ecg/                         # ECG fits and group/relative-power tables
-│   └── emptyroom/                   # Empty-room fits, group tables and noise covariates
+│   ├── sens/                        # Sensor fits, components and Finley JSON
+│   ├── ecg/                         # ECG fits and log-relative power
+│   └── emptyroom/                   # Empty-room fits and log-difference covariates
 ├── 05_prepare_analysis_data/
-│   └── covariates/                  # Covariate-age analysis (already inferential)
+│   ├── prepare_demographics.py      # Participant-level demographics
+│   ├── covariates/                  # Covariate TSV construction
+│   ├── sens/                        # Sensor, ECG and empty-room group tables
+│   └── sources/
+│       └── rest_band_tables.py       # Dataset-by-parcel table assembly
 ├── 06_statistical_analyses/
-│   ├── source/04_stat/
-│   │   ├── rest_band_tables.py       # Dataset-by-parcel table assembly
-│   │   ├── omnibus/                 # Parcel-wise omnibus tests and spatial correction
-│   │   └── parcel_average/          # Basic, one-covariate and all-covariate LMEs
-│   └── stat/
-│       ├── omnibus/                 # Sensor-wise omnibus tests and spatial correction
+│   ├── covariates/                  # Age effects on head position, movement and TIV
+│   ├── source/
+│   │   ├── omnibus/                 # Parcel-wise omnibus tests and correction
+│   │   └── parcelsavg/              # Basic and extended parcel-average LMEs
+│   └── sens/
+│       ├── omnibus/                 # Sensor-wise omnibus tests and correction
 │       └── sensoravg/               # Sensor-average, ECG and empty-room LMEs
 ├── 07_prepare_source_data/
-│   ├── figures/                     # Reserved; currently empty
+│   ├── figures/
+│   │   ├── prepare_figure_02_03_source_data.py
+│   │   └── prepare_figure_04_source_data.py
 │   └── tables/                      # Reserved; currently empty
-├── 08_figures/                      # Figure scripts and Figure 1 notebook
-├── 09_tables/                       # Table 1 source-data generation and summary
+├── 08_figures/
+│   ├── figure_01.py
+│   ├── figure_02.py
+│   ├── figure_03.py
+│   └── figure_04.py
+├── 09_tables/
+│   └── table_01.py
 └── common/
-    └── dataset.py                   # Participant, age-factor and age-group helpers
+    └── dataset.py                   # Participant and age helpers
 data/
-├── common/                          # Participant/arm, age and covariate TSV inputs
-├── analysis_ready/                  # Reserved; currently empty
-├── figure_source_data/              # Reserved; currently empty
-└── tables_source_data/              # Includes table01_R1_source_data.tsv
+├── common/                          # Participant/arm, age and covariate inputs
+├── analysis_ready/
+│   └── demographics.tsv
+├── figure_source_data/
+│   ├── figures_02_03_total_parcel_power.tsv
+│   ├── figures_02_3_periodic_parcel_power.tsv
+│   ├── figure_04_parcel_statistics.tsv
+│   ├── figure_04_parcel_averages.tsv
+│   └── figure_04_age_effect_statistics.tsv
+├── freesurfer_files/
+│   └── fsaverage/
+│       ├── surf/                    # lh/rh inflated surfaces and curvature
+│       └── label/                   # lh/rh aparc_sub annotations
+└── tables_source_data/              # Reserved; currently empty
 results/
-├── statistical_results/             # Destination for statistical outputs
+├── statistical_results/             # Reserved; currently empty
 ├── figures/
-│   └── supplementary/
+│   ├── Figure_01.png
+│   ├── Figure_02.png
+│   ├── Figure_03.png
+│   ├── Figure_04.png
+│   └── supplementary/              # Reserved; currently empty
 └── tables/
-    └── supplementary/
+    ├── Table_01.tsv
+    └── supplementary/              # Reserved; currently empty
 config/                              # Placeholder only; contains .gitkeep
-docs/                                # Documentation and migration history
+docs/                                # Workflow, data dictionary and migration records
 └── archive/initial_scaffold/         # Historical generic application scaffold
-environment.yml                      # Inherited computational environment snapshot
+environment.yml                      # Inherited environment snapshot
 ```
 
-Folder numbering gives the broad workflow, but some scripts combine responsibilities: the covariates script fits models, `rest_band_tables.py` assembles inputs within the statistics stage, and the Table 1 script generates both source data and a summary. Do not move or split them merely to enforce stage boundaries.
+Folder numbering gives the broad workflow. Covariate construction and group/parcel table assembly are in stage 05; covariate-age models and source/sensor inference are in stage 06. Demographics follow `scripts/05_prepare_analysis_data/prepare_demographics.py` → `data/analysis_ready/demographics.tsv` → `scripts/09_tables/table_01.py` → `results/tables/Table_01.tsv`. The combined Table 1 script, Figure R1 scripts and Figure 1 notebook are no longer present in this checkout. Current figure entry points are `scripts/08_figures/figure_01.py` through `figure_04.py`; figure source-data exporters are under stage 07. Figure 4 panel images are temporary and only the combined PNG is retained.
 
 Empty directories shown above exist locally but are not necessarily preserved by Git. Add placeholders only when needed to preserve intended destinations. Do not treat an empty stage as an implemented workflow.
 
@@ -127,8 +153,8 @@ Use `data/common/` for the included common TSV inputs, `data/analysis_ready/` fo
 - This is a collection of research scripts, not an installed Python package or a validated end-to-end runner. Numbered stages are filesystem directories, not Python import paths.
 - Several scripts retain `source.dataset` imports although the included helper is `scripts/common/dataset.py`. `source.parcels` and `source.rest_epoch_config` are also referenced but are not included in this repository. Do not silently resolve these from neighbouring working repositories.
 - External `maipy.mcgdirs`, hard-coded filesystem roots and old `sys.path` calculations remain in use. Inspect each entry point before execution; `config/` is not yet a central configuration system.
-- The source-fitting script retains a stale JSON reference. The included Finley settings file is `scripts/04_spectral_parameterisation/sens/specparam/aperiodic_fitting_params_finley.json`. Preserve its contents when repairing its reference.
-- README paths still describe the former `code/` layout and previous data/results locations. The migration documents record older layouts; `docs/workflow.md` and `docs/data_dictionary.md` are currently empty. Check the filesystem and code when documentation disagrees.
+- The Finley settings file is `scripts/04_spectral_parameterisation/sens/aperiodic_fitting_params_finley.json`, matching the current source-fitting script's Finley reference. Check other profile-specific references separately and preserve scientific settings when repairing paths.
+- The migration documents record older layouts. `docs/workflow.md` covers demographics, Table 1 and Figures 1–4, and `docs/data_dictionary.md` describes demographics and figure source data; these do not yet cover the full analysis workflow. Some documentation and docstrings still refer to removed historical scripts or previous exporter filenames. Check the filesystem and code when documentation disagrees.
 - `docs/archive/initial_scaffold/` is historical material, not the active workflow, dependency specification or test suite.
 
 Avoid unnecessary duplication of scripts or datasets.
@@ -149,6 +175,19 @@ If an existing statistical or descriptive analysis script generates the complete
 - Use `if __name__ == "__main__":` for executable Python scripts where appropriate.
 - Do not introduce new software dependencies unless justified.
 - Preserve compatibility with the documented computational environment.
+
+### Figure typography
+
+Every Python script that generates figures for this project must explicitly include the following settings before creating its figures:
+
+```python
+plt.rcParams["font.family"] = "sans-serif"
+plt.rcParams["font.sans-serif"] = ["Nimbus Sans"]
+```
+
+Use `import matplotlib.pyplot as plt`. Apply these settings after any style/theme configuration that could override them, including inside a local `plt.rc_context` when used. Preserve these settings when creating, extracting or refactoring figure scripts.
+
+Keep these font settings active through rendering and `savefig`. If a local `plt.rc_context` is used, save the figure inside that context or explicitly assign Nimbus Sans to the text artists; returning the figure and saving after the context exits can resolve generic `sans-serif` text using a different font.
 
 ## 6. Data and output conventions
 
@@ -226,9 +265,9 @@ The original Cam-CAN datasets and some derived datasets may be subject to data-a
 
 Consult the following files when available:
 
-- `README.md`: overview and runtime caveats; its directory tree and file links need alignment with the current `scripts/` layout.
-- `docs/workflow.md`: reserved for workflow and script dependencies; currently empty.
-- `docs/data_dictionary.md`: reserved for dataset definitions and units; currently empty.
+- `README.md`: repository layout, analysis entry points, figure/table workflow and runtime caveats.
+- `docs/workflow.md`: demographics, Table 1 and Figures 1–4 commands and dependencies; broader analysis documentation remains incomplete.
+- `docs/data_dictionary.md`: demographics and figure source-data definitions, units and transformations; other datasets remain to be documented.
 - `docs/provenance.md` and `docs/methods_layout_changes.md`: historical migration records, not a current directory map.
 - `environment.yml`: inherited computational environment snapshot, not a verified installation.
 - `config/`: reserved for future shared configuration; current settings remain in scripts and external local modules.
