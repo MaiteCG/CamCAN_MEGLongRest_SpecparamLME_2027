@@ -89,7 +89,7 @@ def load_figure_data(*, figures_data_dir=None, data_dir=None, normalize_psd=None
         total=True, normalize_psd=normalize_psd,
     )
     adjusted, adjusted_freqs = load_psd_table(
-        figures_data_dir / "figures_02_3_periodic_parcel_power.tsv"
+        figures_data_dir / "figures_02_03_periodic_parcel_power.tsv"
     )
     if not total.index.equals(adjusted.index):
         raise ValueError("Total and adjusted PSD tables must contain the same subject/session rows.")

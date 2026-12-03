@@ -27,7 +27,7 @@ under `data/figure_source_data/`:
 | File | Values in frequency columns |
 | --- | --- |
 | `figures_02_03_total_parcel_power.tsv` | Arithmetic parcel mean of interpolated total power, preserving the input linear units |
-| `figures_02_3_periodic_parcel_power.tsv` | Arithmetic parcel mean of stored `log10(total/aperiodic)` values; dimensionless |
+| `figures_02_03_periodic_parcel_power.tsv` | Arithmetic parcel mean of stored `log10(total/aperiodic)` values; dimensionless |
 
 Both tables contain `subject`, `session` (`P2`/`P5`), then numeric frequency
 columns in ascending Hz order. Each listed participant has both sessions in
@@ -94,3 +94,107 @@ All original effect rows and columns
 are retained, including estimates, uncertainty, T statistics, uncorrected and
 corrected p-values, effect sizes and sample counts. Copies preserve the source
 precision and missing values; no parsing, rounding or transformations are applied.
+
+## Supplementary Figure S02 sensor spectra
+
+`data/figure_source_data/supplementary/figure_s02_p2_source_data.csv` and
+`figure_s02_p5_source_data.csv` are generated from the respective phase's
+sensor-level gradiometer spectra by
+`scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s02_source_data.py`.
+Each row is one frequency bin. Columns match the source notebook:
+
+| Column | Meaning |
+| --- | --- |
+| `freqs` | Frequency in Hz, preserving the input grid |
+| `aperiodic_fixed` | Group-mean fixed-mode aperiodic spectrum |
+| `aperiodic_knee` | Group-mean knee-mode aperiodic spectrum |
+| `total_fixed` | Group-mean total spectrum from the fixed-mode export |
+| `units` | Power unit read from the first participant's MNE Spectrum for that phase, repeated per row |
+
+Each spectrum is averaged across channels within each participant, then equally
+across the listed participants. Normalisation is disabled by default; no log
+transformation, frequency restriction or rounding is applied. Ordinary means
+propagate NaNs, saved as empty CSV cells, matching the notebook rather than
+excluding failed spectra. Both phases and all components must share a frequency
+grid. Log-log axes in the figure change the display scale, not the source values.
+
+## Supplementary Figure S05 ECG spectra
+
+`data/figure_source_data/supplementary/figure_s05_p2_source_data.csv` and
+`figure_s05_p5_source_data.csv` are byte-identical copies of the 2026 repository's
+`data/supp_figure06_p2_source_data.csv` and `supp_figure06_p5_source_data.csv`.
+Both contain 77 frequency bins from 2 to 40 Hz, with `freqs`, `aperiodic_fixed`,
+`aperiodic_knee`, `total_fixed` and `units` columns. Power units are `V²/Hz`.
+
+The preparation notebook averages channels within participant, then participants
+within phase, with normalisation disabled. The equivalent regeneration script is
+`scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s05_source_data.py`;
+it preserves the original grid and units from the configured derivatives,
+ordinary means and missing-value propagation. No extra logarithm or rounding
+is applied. `figure_s05.py` reads the two CSVs directly; logarithmic axes change
+the display scale rather than transforming the source files.
+
+## Supplementary Figure S03 fit/peak comparisons
+
+The three `data/figure_source_data/supplementary/figure_s03_*_source_data.csv`
+files are unchanged copies of the 2026 `supp_figure04_*_source_data.csv` files:
+
+| Suffix | Estimate column |
+| --- | --- |
+| `r_squared` | `r_squared`: spectral fit R² |
+| `theta_peak_freq` | `theta_peak_freq`: theta peak frequency in Hz |
+| `theta_band_power` | `theta_band_power`: theta power in the original stored units |
+
+Each has 532 rows, plus `Aperiodic_mode` (`Knee`/`Fixed`) and `Counts` columns.
+Rows are recording-level summaries, with the knee recordings followed by fixed
+recordings in the source order. Estimates are pandas means across available
+MEG channel columns; `Counts` is the number of nonmissing channel estimates.
+No participant identifiers are included in these exported tables. Missing
+estimates are not imputed.
+
+## Supplementary Figure S04 exponent comparisons
+
+Seven `figure_s04_*.tsv` files in the same directory preserve the original 2026
+`supp_figure05_*.tsv` contents:
+
+| Suffix | Content |
+| --- | --- |
+| `barplot_summary_fixed`, `barplot_summary_knee` | Six group/session rows: `Age_group`, `Phase`, `Mean`, `SEM`, `Color`, `Alpha`, age bounds and subject counts |
+| `individual_values_fixed`, `individual_values_knee` | 266 subject/session rows per model: `subject`, `phase`, `exponent`, `Age_group`, `Kneemode` |
+| `lme_results_combined_grad` | Six rows: `Parameter`, `Effect`, `T`, `P`, `Beta`, `Kneemode`; `P` contains the saved corrected p-values |
+| `topography_means_fixed`, `topography_means_knee` | 102 channel rows per model: `Channel`, `Mean_Value`, serialized two-dimensional `Positions`, `Kneemode`, `Parameter` |
+
+Age groups use baseline-age tertiles of the listed cohort. Bars use saved group
+means, with the SEM of within-participant P5−P2 change reused for both sessions.
+Topographies average sessions within subjects, average each gradiometer pair,
+then average subjects, preserving the notebook's FieldTrip coordinate scaling
+and offsets. The plotting script uses the saved statistics and positions as
+provided. No rounding, model fitting or recomputation of correction is performed
+when copying or plotting these source files.
+
+## FieldTrip sensor layout
+
+`data/fieldtrip/template/layout/neuromag306mag.lay` is an unchanged copy from
+the local `fieldtrip-master-14-07-2023/fieldtrip-master/template/layout/`
+installation. It is the template used by S04 source-data preparation to map
+paired gradiometers to 2D positions. The notebook's coordinate scaling and
+offsets are applied after loading this file. This is a template asset, not
+participant data or generated output.
+
+## Supplementary Figure S06 peak counts
+
+`data/figure_source_data/supplementary/figure_s06_source_data_grad.tsv` and
+`figure_s06_source_data_parcels.tsv` are unchanged copies of the corresponding
+`sens/supp_figureS06_source_data_*.tsv` files.
+
+Each table has 76 rows and columns `row` (saved index), `frequency_bin` (Hz)
+and `count`. Bins start at 2.0 through 39.5 Hz and represent left-closed,
+right-open intervals of width 0.5 Hz. Counts are sums of per-dataset peak counts
+divided by that dataset's full number of channels or parcels. Rows without a
+detected peak remain in the denominator, and NaN peak frequencies contribute
+no count. Values are neither raw integer counts nor averages across datasets.
+
+The plot rounds band totals only for inset text. Theta is [4,8), alpha [8,12),
+beta [12,30), gamma [30,infinity); subbands are [8,10), [10,12), [12,20) and
+[20,30). The 30-Hz bin belongs to gamma. An exact strictly-greater-than-30-Hz
+cutoff cannot be recovered from these binned data.

@@ -62,7 +62,7 @@ without rerunning interpolation/fitting, restricting frequencies or normalising.
 It saves only these two wide tables under `data/figure_source_data/`:
 
 - `figures_02_03_total_parcel_power.tsv`
-- `figures_02_3_periodic_parcel_power.tsv`
+- `figures_02_03_periodic_parcel_power.tsv`
 
 Both components are assembled and validated before writing outputs. Existing
 outputs are replaced on subsequent runs. The historical `figure02_R1_script.py`
@@ -239,3 +239,150 @@ Beta Frequency side by side, with the same model order, age-effect rows, units
 and numerical formatting as Table 3. It shares the source validation and cell
 formatting from Tables 2 and 3, including `**...**` markers around significant
 corrected p-values. No source statistics are changed or recomputed.
+
+## Supplementary Figure S02
+
+The preparation and plotting scripts are in their respective figure folders:
+
+```bash
+python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s02_source_data.py
+python scripts/08_figures/supplementary/figure_s02.py
+```
+
+The preparation script adapts `sens/supp_figure03_source_data.ipynb`. Set its
+`DATA_DIR` to the external derivative root. It uses the repository subject/arm
+list and reads existing gradiometer Finley fixed-aperiodic, knee-aperiodic and
+total NPY spectra for P2/P5. It also reads the first participant's phase-specific
+MNE Spectrum HDF5 for power units. Defaults preserve 0.1–145 Hz preprocessing,
+300 Hz sampling, z=44 mm head transformation, ECG/EOG removal, and the
+532-second / 2-second Welch description in the notebook's input filenames.
+No fitting or interpolation is rerun.
+
+Channels are averaged within each participant, then participants within each
+phase. Normalisation is disabled as in the notebook; ordinary means preserve
+NaNs rather than silently omitting missing values. The two exported CSV files are
+`data/figure_source_data/supplementary/figure_s02_{p2,p5}_source_data.csv`.
+
+The plotting script adapts `sens/supp_figure03_script.ipynb` and reads only those
+two CSVs. It preserves phase rows, linear/log-log columns, colours and legend,
+and saves `results/figures/supplementary/Figure_S02.png` at 300 dpi with
+Nimbus Sans. Preparation requires NumPy, pandas and MNE; plotting requires
+pandas and Matplotlib. Numerical reproduction/rendering have not been validated
+in the minimal system Python environment.
+
+## Supplementary Figure S05
+
+The original references are the 2026 repository's
+`results/supp_figure06_source_data.ipynb` and `results/supp_figure06_script.ipynb`.
+S06 in those notebooks corresponds to S05 in this repository.
+
+The existing 2026 `data/supp_figure06_{p2,p5}_source_data.csv` files were copied
+unchanged to `data/figure_source_data/supplementary/figure_s05_{p2,p5}_source_data.csv`.
+The source-data script was not run during this migration. To plot those copies:
+
+```bash
+python scripts/08_figures/supplementary/figure_s05.py
+```
+
+This saves `results/figures/supplementary/Figure_S05.png` at 300 dpi with Nimbus
+Sans, preserving the original linear/log-log layout and fixed/knee/total curves.
+
+For future regeneration from the external ECG derivatives, configure `DATA_DIR`
+and run:
+
+```bash
+python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s05_source_data.py
+```
+
+Preparation uses the repository subject/arm list, `sssECG` processing,
+`mne-bids-pipeline_stier_filt0.1-145Hz_fs300Hz` Spectrum HDF5 files for units,
+and `aperiodic_filt0.1-145Hz_fs300Hz` NPY spectra with the Finley profile.
+Unlike S02 sensor filenames, ECG NPY filenames have no channel-type tag between
+`dur532sepo2sWL` and `finley`, and the derivative folders have no head-transform
+suffix. Channel means are averaged across participants per phase; normalisation
+is disabled. Regeneration replaces both CSVs. Preparation requires NumPy, pandas
+and MNE; plotting requires pandas and Matplotlib.
+
+## Supplementary Figures S03 and S04
+
+The 2026 references are renumbered as follows:
+
+| 2026 notebooks | Current scripts/output |
+| --- | --- |
+| `results/supp_figure04_{source_data,script}.ipynb` | S03: fixed/knee fit quality and theta peaks |
+| `results/supp_figure05_{source_data,script}.ipynb` | S04: fixed/knee exponent group summaries and topographies |
+
+The three original S04 CSVs and seven original S05 TSVs were copied byte-for-byte
+into `data/figure_source_data/supplementary/`, replacing the `supp_figure04_`
+prefix with `figure_s03_` and `supp_figure05_` with `figure_s04_`.
+Plot from those copies using:
+
+```bash
+python scripts/08_figures/supplementary/figure_s03.py
+python scripts/08_figures/supplementary/figure_s04.py
+```
+
+Outputs are `results/figures/supplementary/Figure_S03.png` and `Figure_S04.png`,
+at 300 dpi with Nimbus Sans. S03 retains the boxplots/swarmplots of R², theta
+peak frequency, theta band power and available-channel counts. S04 retains the
+fixed/knee exponent bars, paired lines, supplied SEMs, corrected-p annotations
+and topographic positions from the original notebook. The plotting scripts
+read repository source data, not external analysis results.
+
+For future regeneration, configure external paths and run:
+
+```bash
+python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s03_source_data.py
+python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s04_source_data.py
+```
+
+Both use the external sensor statistics under
+`BIDS_long_p5_rest_arm1/derivatives/aperiodic_filt0.1-145Hz_fs300Hz_trans_z44mm/stats`.
+S03 averages available sensor estimates and counts nonmissing channels for fixed
+and knee fits. S04 additionally reads common subject/age inputs, fixed/knee
+`lme_maxT_finley{knee}_2betas_10000rand` results and saved permutation corrections;
+it does not fit models or rerun permutations. It replaces LME `P` values with
+the saved corrected values, as in the notebook. Topography regeneration requires
+the original `neuromag306mag.lay` FieldTrip layout; the repository copy at
+`data/fieldtrip/template/layout/neuromag306mag.lay` is configured in
+`FIELDTRIP_LAYOUT_FILE`. Existing source
+data are replaced if preparation is run.
+
+The preparation workflows were not run during copying. S03 requires pandas;
+S04 requires pandas, NumPy and MNE. Plotting additionally uses Matplotlib and
+seaborn; the S04 notebook's annotation helper also imports starbars. Rendering
+has not been verified in the minimal system Python environment.
+
+## Supplementary Figure S06
+
+The original `sens/supp_figureS06_source_data_{grad,parcels}.tsv` files were
+copied unchanged to
+`data/figure_source_data/supplementary/figure_s06_source_data_{grad,parcels}.tsv`.
+Plot from those files using:
+
+```bash
+python scripts/08_figures/supplementary/figure_s06.py
+```
+
+The output is `results/figures/supplementary/Figure_S06.png` at 300 dpi,
+7.2 inches wide, with Nimbus Sans. Sensor/parcel panels, 0.5-Hz bars, band
+boundaries and rounded band/subband inset totals follow the original script.
+The inherited y-axis label refers to 266 datasets.
+
+For future regeneration:
+
+```bash
+python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s06_source_data.py
+```
+
+Preparation reads `data/common/meglong_rest_subjects.tsv` and the repository
+Finley JSON in `scripts/04_spectral_parameterisation/sens/`. Configure its
+external `DATA_DIR` for the BIDS derivatives. Sensor input TSVs come from
+`aperiodic_filt0.1-145Hz_fs300Hz_trans_z44mm/sub-{subject}/meg/`; parcel raw-result
+CSVs come from `after_enigma/fooof_results/sub-{subject}/ses-{session}/`.
+It counts numbered `cf_*` peaks in [bin, bin+0.5), divides each dataset's counts
+by all channel/parcel rows, then sums across available datasets. Missing files
+are skipped and logged, and the number processed is printed. Existing exports
+are skipped by default (`OVERWRITE=False`). No fitting or permutations are run.
+The copied TSVs were not regenerated during migration. Preparation needs
+NumPy/pandas; plotting needs pandas/Matplotlib.

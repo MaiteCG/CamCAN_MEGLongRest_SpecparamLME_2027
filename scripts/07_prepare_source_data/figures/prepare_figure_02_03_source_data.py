@@ -22,7 +22,7 @@ FITTING_AS = "finley"
 SESSIONS = ("P2", "P5")
 OUTPUT_FILES = {
     "total_interpolated": "figures_02_03_total_parcel_power.tsv",
-    "aperiodic_adjusted_log": "figures_02_3_periodic_parcel_power.tsv",
+    "aperiodic_adjusted_log": "figures_02_03_periodic_parcel_power.tsv",
 }
 
 

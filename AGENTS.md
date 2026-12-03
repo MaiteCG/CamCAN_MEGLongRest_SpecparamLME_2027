@@ -99,19 +99,33 @@ scripts/
 ├── 07_prepare_source_data/
 │   ├── figures/
 │   │   ├── prepare_figure_02_03_source_data.py
-│   │   └── prepare_figure_04_source_data.py
+│   │   ├── prepare_figure_04_source_data.py
+│   │   └── supplementary/
+│   │       ├── prepare_figure_s02_source_data.py
+│   │       ├── prepare_figure_s03_source_data.py
+│   │       ├── prepare_figure_s04_source_data.py
+│   │       ├── prepare_figure_s05_source_data.py
+│   │       └── prepare_figure_s06_source_data.py
 │   └── tables/
-│       └── prepare_table_02_03_04_source_data.py
+│       ├── prepare_table_02_03_04_source_data.py
+│       └── supplementary/          # Reserved; contains .gitkeep
 ├── 08_figures/
 │   ├── figure_01.py
 │   ├── figure_02.py
 │   ├── figure_03.py
-│   └── figure_04.py
+│   ├── figure_04.py
+│   └── supplementary/
+│       ├── figure_s02.py
+│       ├── figure_s03.py
+│       ├── figure_s04.py
+│       ├── figure_s05.py
+│       └── figure_s06.py
 ├── 09_tables/
 │   ├── table_01.py
 │   ├── table_02.py
 │   ├── table_03.py
-│   └── table_04.py
+│   ├── table_04.py
+│   └── supplementary/              # Reserved; contains .gitkeep
 └── common/
     └── dataset.py                   # Participant and age helpers
 data/
@@ -120,10 +134,15 @@ data/
 │   └── demographics.tsv
 ├── figure_source_data/
 │   ├── figures_02_03_total_parcel_power.tsv
-│   ├── figures_02_3_periodic_parcel_power.tsv
+│   ├── figures_02_03_periodic_parcel_power.tsv
 │   ├── figure_04_parcel_statistics.tsv
 │   ├── figure_04_parcel_averages.tsv
-│   └── figure_04_age_effect_statistics.tsv
+│   ├── figure_04_age_effect_statistics.tsv
+│   └── supplementary/              # S02–S06 source CSVs and TSVs
+├── fieldtrip/
+│   └── template/
+│       └── layout/
+│           └── neuromag306mag.lay    # Sensor topography layout
 ├── freesurfer_files/
 │   └── fsaverage/
 │       ├── surf/                    # lh/rh inflated surfaces and curvature
