@@ -70,3 +70,27 @@ The exporter also copies the fsaverage `surf/{lh,rh}.inflated`,
 `data/freesurfer_files/fsaverage/`, preserving their original binary formats.
 These template assets support inflated-surface geometry, curvature shading
 and parcel-to-vertex mapping; they are not participant anatomy.
+
+## Tables 2, 3 and 4 source statistics
+
+The following files in `data/tables_source_data/` are copied unchanged from each
+parameter's `observed_stats_corrected_p.tsv` by
+`scripts/07_prepare_source_data/tables/prepare_table_02_03_04_source_data.py`:
+
+| Parameter | Repository filename |
+| --- | --- |
+| `exponent` | `table_02_exponent_basic.tsv` |
+| `alpha_band_power` | `table_03_alpha_power_basic.tsv` |
+| `alpha_peak_frequency` | `table_03_alpha_frequency_basic.tsv` |
+| `beta_band_power` | `table_04_beta_power_basic.tsv` |
+| `beta_peak_frequency` | `table_04_beta_frequency_basic.tsv` |
+
+The table lists the Basic Model filenames. The other configured models save
+the same five files with `_emptyroom`, `_cardiac` and `_sixcovariate` in place
+of `_basic`, giving 20 source-data files in total. These model files remain separate and retain the
+source schemas; no model column is added and no missing models are fabricated.
+
+All original effect rows and columns
+are retained, including estimates, uncertainty, T statistics, uncorrected and
+corrected p-values, effect sizes and sample counts. Copies preserve the source
+precision and missing values; no parsing, rounding or transformations are applied.

@@ -162,3 +162,80 @@ Sans throughout saving. The MNE/VTK colourbar retains the original renderer's
 Arial setting. Rendering needs NumPy, pandas, Matplotlib, nibabel, MNE and a
 working MNE 3D backend/display configuration; it has not been validated in the
 minimal system Python environment.
+
+## Tables 2, 3 and 4 source statistics
+
+```bash
+python scripts/07_prepare_source_data/tables/prepare_table_02_03_04_source_data.py
+```
+
+This copies `observed_stats_corrected_p.tsv` for `exponent`, `alpha_band_power`,
+`alpha_peak_frequency`, `beta_band_power` and `beta_peak_frequency` from the
+configured residualised-analysis correction folder
+`lme_sexint_resid_maxT_finley_2betas_10000rand/mcc_tfce_f_stats_allpar_p0.05_f_w`.
+Each unchanged file is saved directly under `data/tables_source_data/` as
+`table_02_exponent_basic.tsv`, `table_03_alpha_power_basic.tsv`,
+`table_03_alpha_frequency_basic.tsv`, `table_04_beta_power_basic.tsv` or
+`table_04_beta_frequency_basic.tsv`, respectively.
+`MODEL_SOURCE_DIRS` also configures the same five parameters for `emptyroom`,
+`cardiac` and `sixcovariate`, using these analysis folders under `parcelsavg/`:
+
+- `emptyroom`: `lme_sexint_1cov_emptyroom_maxT_finley_2betas_10000rand_resid`
+- `cardiac`: `lme_sexint_1cov_ecg_maxT_finley_2betas_10000rand_resid`
+- `sixcovariate`: `lme_sexint_allcov_maxT_finley_2betas_10000rand_resid`
+
+All use the `mcc_tfce_f_stats_allpar_p0.05_f_w` correction subfolder and save
+the same filenames with `_emptyroom`, `_cardiac` or `_sixcovariate` in place of
+`_basic`. There are 20 outputs in total. Set a model path to `None` to skip it.
+All inputs for configured models must exist before
+copying starts. Existing copies are replaced.
+The script uses only the Python standard library and performs no analysis or
+publication-table formatting.
+
+## Table 2
+
+After preparing the four exponent model source files, run:
+
+```bash
+python scripts/09_tables/table_02.py
+```
+
+This reads `data/tables_source_data/table_02_exponent_{model}.tsv` for
+`basic`, `emptyroom`, `cardiac` and `sixcovariate`, then saves
+`results/tables/Table_02.tsv`. The table has an Aperiodic Exponent title,
+four columns and four model sections, each containing `A0`, `dA`, `A0:dA`.
+Cells contain estimate (SE), T-statistic (df), and uncorrected p (corrected p).
+Estimates, SEs and p-values use two significant digits (scientific notation
+below 0.0001); T uses two decimal places and df one. Corrected p-values below
+0.05 have `**...**` markers for Markdown-aware readers; these are literal text
+in spreadsheets because TSV cannot store bold font styling. All statistics
+come from the saved results, and the original source TSVs are unchanged.
+
+## Table 3
+
+```bash
+python scripts/09_tables/table_03.py
+```
+
+This reads eight `data/tables_source_data/table_03_alpha_{power,frequency}_{model}.tsv`
+files for `basic`, `emptyroom`, `cardiac` and `sixcovariate`, then writes
+`results/tables/Table_03.tsv`. The seven-column table places Alpha Power and
+Alpha Frequency side by side, each with estimate (SE), T (df) and p (corrected p)
+columns. The four model blocks each contain `A0`, `dA` and `A0:dA`.
+Units are a.u. p.a. for power and Hz p.a. for frequency, as in the supplied
+layout. Number formatting, corrected-p significance markers and source
+validation are shared with `table_02.py`; no statistics are recomputed.
+
+## Table 4
+
+```bash
+python scripts/09_tables/table_04.py
+```
+
+This reads eight `data/tables_source_data/table_04_beta_{power,frequency}_{model}.tsv`
+files for `basic`, `emptyroom`, `cardiac` and `sixcovariate`, then writes
+`results/tables/Table_04.tsv`. The seven-column layout places Beta Power and
+Beta Frequency side by side, with the same model order, age-effect rows, units
+and numerical formatting as Table 3. It shares the source validation and cell
+formatting from Tables 2 and 3, including `**...**` markers around significant
+corrected p-values. No source statistics are changed or recomputed.

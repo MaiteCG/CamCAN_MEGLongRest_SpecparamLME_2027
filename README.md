@@ -50,14 +50,18 @@ scripts/
 │   ├── figures/
 │   │   ├── prepare_figure_02_03_source_data.py
 │   │   └── prepare_figure_04_source_data.py
-│   └── tables/                      # Reserved; currently empty
+│   └── tables/
+│       └── prepare_table_02_03_04_source_data.py
 ├── 08_figures/
 │   ├── figure_01.py
 │   ├── figure_02.py
 │   ├── figure_03.py
 │   └── figure_04.py
 ├── 09_tables/
-│   └── table_01.py
+│   ├── table_01.py
+│   ├── table_02.py
+│   ├── table_03.py
+│   └── table_04.py
 └── common/
     └── dataset.py                   # Participant and age helpers
 data/
@@ -74,7 +78,27 @@ data/
 │   └── fsaverage/
 │       ├── surf/                    # lh/rh inflated surfaces and curvature
 │       └── label/                   # lh/rh aparc_sub annotations
-└── tables_source_data/              # Reserved; currently empty
+└── tables_source_data/              # Four model variants per parameter
+    ├── table_02_exponent_basic.tsv
+    ├── table_02_exponent_emptyroom.tsv
+    ├── table_02_exponent_cardiac.tsv
+    ├── table_02_exponent_sixcovariate.tsv
+    ├── table_03_alpha_power_basic.tsv
+    ├── table_03_alpha_power_emptyroom.tsv
+    ├── table_03_alpha_power_cardiac.tsv
+    ├── table_03_alpha_power_sixcovariate.tsv
+    ├── table_03_alpha_frequency_basic.tsv
+    ├── table_03_alpha_frequency_emptyroom.tsv
+    ├── table_03_alpha_frequency_cardiac.tsv
+    ├── table_03_alpha_frequency_sixcovariate.tsv
+    ├── table_04_beta_power_basic.tsv
+    ├── table_04_beta_power_emptyroom.tsv
+    ├── table_04_beta_power_cardiac.tsv
+    ├── table_04_beta_power_sixcovariate.tsv
+    ├── table_04_beta_frequency_basic.tsv
+    ├── table_04_beta_frequency_emptyroom.tsv
+    ├── table_04_beta_frequency_cardiac.tsv
+    └── table_04_beta_frequency_sixcovariate.tsv
 results/
 ├── statistical_results/             # Reserved; currently empty
 ├── figures/
@@ -85,6 +109,9 @@ results/
 │   └── supplementary/              # Reserved; currently empty
 └── tables/
     ├── Table_01.tsv
+    ├── Table_02.tsv
+    ├── Table_03.tsv
+    ├── Table_04.tsv
     └── supplementary/              # Reserved; currently empty
 config/                              # Placeholder only; contains .gitkeep
 docs/                                # Workflow, data dictionary and migration records
@@ -176,7 +203,9 @@ Prepared demographics are in `data/analysis_ready/demographics.tsv`. Numerical
 inputs for Figures 2–4 are in [data/figure_source_data/](data/figure_source_data/),
 and Figure 4 template surfaces/annotations are under
 [data/freesurfer_files/fsaverage/](data/freesurfer_files/fsaverage/).
-The `data/tables_source_data/` directory is currently empty.
+The `data/tables_source_data/` directory contains unchanged corrected-statistics
+TSVs for Tables 2–4, named by table number and parameter. Copy them with
+[prepare_table_02_03_04_source_data.py](scripts/07_prepare_source_data/tables/prepare_table_02_03_04_source_data.py).
 
 Raw recordings and large derivatives remain external. Local `data/raw/` and
 `data/derivatives/` are ignored. Generated figures belong in `results/figures/`,
@@ -195,6 +224,9 @@ statistics/derivative directories, so configure their paths explicitly.
 | `Figure_03.png` | [figure_03.py](scripts/08_figures/figure_03.py) | Same inputs, using Figure 2's shared loader |
 | `Figure_04.png` | [figure_04.py](scripts/08_figures/figure_04.py) | Figure 4 TSVs and repository fsaverage assets |
 | `Table_01.tsv` | [table_01.py](scripts/09_tables/table_01.py) | `data/analysis_ready/demographics.tsv` |
+| `Table_02.tsv` | [table_02.py](scripts/09_tables/table_02.py) | Four `table_02_exponent_{model}.tsv` source files |
+| `Table_03.tsv` | [table_03.py](scripts/09_tables/table_03.py) | Eight alpha power/frequency source files |
+| `Table_04.tsv` | [table_04.py](scripts/09_tables/table_04.py) | Eight beta power/frequency source files |
 
 Prepare demographics with
 [prepare_demographics.py](scripts/05_prepare_analysis_data/prepare_demographics.py).

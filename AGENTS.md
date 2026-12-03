@@ -100,14 +100,18 @@ scripts/
 │   ├── figures/
 │   │   ├── prepare_figure_02_03_source_data.py
 │   │   └── prepare_figure_04_source_data.py
-│   └── tables/                      # Reserved; currently empty
+│   └── tables/
+│       └── prepare_table_02_03_04_source_data.py
 ├── 08_figures/
 │   ├── figure_01.py
 │   ├── figure_02.py
 │   ├── figure_03.py
 │   └── figure_04.py
 ├── 09_tables/
-│   └── table_01.py
+│   ├── table_01.py
+│   ├── table_02.py
+│   ├── table_03.py
+│   └── table_04.py
 └── common/
     └── dataset.py                   # Participant and age helpers
 data/
@@ -124,7 +128,27 @@ data/
 │   └── fsaverage/
 │       ├── surf/                    # lh/rh inflated surfaces and curvature
 │       └── label/                   # lh/rh aparc_sub annotations
-└── tables_source_data/              # Reserved; currently empty
+└── tables_source_data/              # Four model variants per parameter
+    ├── table_02_exponent_basic.tsv
+    ├── table_02_exponent_emptyroom.tsv
+    ├── table_02_exponent_cardiac.tsv
+    ├── table_02_exponent_sixcovariate.tsv
+    ├── table_03_alpha_power_basic.tsv
+    ├── table_03_alpha_power_emptyroom.tsv
+    ├── table_03_alpha_power_cardiac.tsv
+    ├── table_03_alpha_power_sixcovariate.tsv
+    ├── table_03_alpha_frequency_basic.tsv
+    ├── table_03_alpha_frequency_emptyroom.tsv
+    ├── table_03_alpha_frequency_cardiac.tsv
+    ├── table_03_alpha_frequency_sixcovariate.tsv
+    ├── table_04_beta_power_basic.tsv
+    ├── table_04_beta_power_emptyroom.tsv
+    ├── table_04_beta_power_cardiac.tsv
+    ├── table_04_beta_power_sixcovariate.tsv
+    ├── table_04_beta_frequency_basic.tsv
+    ├── table_04_beta_frequency_emptyroom.tsv
+    ├── table_04_beta_frequency_cardiac.tsv
+    └── table_04_beta_frequency_sixcovariate.tsv
 results/
 ├── statistical_results/             # Reserved; currently empty
 ├── figures/
@@ -135,6 +159,9 @@ results/
 │   └── supplementary/              # Reserved; currently empty
 └── tables/
     ├── Table_01.tsv
+    ├── Table_02.tsv
+    ├── Table_03.tsv
+    ├── Table_04.tsv
     └── supplementary/              # Reserved; currently empty
 config/                              # Placeholder only; contains .gitkeep
 docs/                                # Workflow, data dictionary and migration records
