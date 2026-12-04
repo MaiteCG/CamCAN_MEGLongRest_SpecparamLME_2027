@@ -287,7 +287,8 @@ environment_enigmameg.yml            # ENIGMA-MEG source-processing environment
 ```
 
 `{tsv,png}` denotes two same-basename output files. The tree includes local
-generated outputs; Git ignores `results/` contents except placeholders.
+generated outputs. Manuscript figure PNGs and table PNG/TSV files are included
+in Git; other result files remain ignored except directory placeholders.
 Supplementary figures span S02–S09 and supplementary tables span S02–S15.
 
 
@@ -417,7 +418,8 @@ Raw recordings and large derivatives remain external. Local `data/raw/` and
 tables in `results/tables/`, with supplementary outputs in each directory's
 `supplementary/` subfolder. `results/statistical_results/` is reserved for
 statistical exports and is the default parent directory for sleepiness results;
-its outputs are generated on execution. Git ignores generated results except
+its outputs are generated on execution. Git includes manuscript figure PNGs and table PNG/TSV files in the main and
+supplementary results folders. Other generated results remain ignored except
 `.gitkeep` placeholders. Many inherited scripts still write to external
 statistics/derivative directories, so configure their paths explicitly.
 

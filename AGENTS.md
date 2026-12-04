@@ -60,7 +60,7 @@ If a potential error is identified in any of these procedures, explain the probl
 
 ## 4. Repository organisation
 
-The current checkout uses the following structure. Preserve these existing names, including `sources/` in data preparation and spectral parameterisation and `source/` in statistical analyses; this is a map of the implementation, not an instruction to reorganise it. Generated caches and operating-system files are omitted. Output files listed below are present locally; generated results are ignored by Git.
+The current checkout uses the following structure. Preserve these existing names, including `sources/` in data preparation and spectral parameterisation and `source/` in statistical analyses; this is a map of the implementation, not an instruction to reorganise it. Generated caches and operating-system files are omitted. Output files listed below are present locally. Manuscript figure PNGs and table PNG/TSV files are included in Git; other generated results remain ignored.
 
 ```text
 scripts/
@@ -337,7 +337,8 @@ environment_enigmameg.yml            # ENIGMA-MEG source-processing environment
 ```
 
 `{tsv,png}` denotes two same-basename output files. The tree includes local
-generated outputs; Git ignores `results/` contents except placeholders.
+generated outputs. Manuscript figure PNGs and table PNG/TSV files are included
+in Git; other result files remain ignored except directory placeholders.
 Supplementary figures span S02–S09 and supplementary tables span S02–S15.
 
 
@@ -469,7 +470,7 @@ The original Cam-CAN datasets and some derived datasets may be subject to data-a
 - Use synthetic or explicitly authorised data for public examples and tests.
 - Check which files are staged before committing.
 - Respect the repository's `.gitignore` and data-sharing documentation.
-- `.gitignore` excludes `data/raw/`, `data/derivatives/` and generated `results/` contents (except directory placeholders); it does not exclude all participant-level TSVs or scientific files written beside scripts. Existing tracked TSVs do not establish permission to add further participant data.
+- `.gitignore` excludes `data/raw/`, `data/derivatives/` and generated `results/` contents except manuscript `Figure_*.png`/`Figure_S*.png`, `Table_*.png`/`Table_*.tsv`/`Table_S*.png`/`Table_S*.tsv` in their main/supplementary folders, and directory placeholders. It does not exclude all participant-level TSVs or scientific files written beside scripts. Permission to include manuscript figures/tables does not establish permission to add further participant data.
 
 ## 10. Version control and reporting changes
 

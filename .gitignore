@@ -18,7 +18,15 @@ slurm-*.out
 # Recordings and intermediate derivatives
 /data/raw/
 /data/derivatives/
-# Generated outputs; retain empty folder placeholders
+# Generated outputs; retain placeholders and manuscript figures/tables
 /results/**
 !/results/**/
 !/results/**/.gitkeep
+
+# Manuscript outputs included with the code
+!/results/figures/Figure_*.png
+!/results/figures/supplementary/Figure_S*.png
+!/results/tables/Table_*.png
+!/results/tables/Table_*.tsv
+!/results/tables/supplementary/Table_S*.png
+!/results/tables/supplementary/Table_S*.tsv
