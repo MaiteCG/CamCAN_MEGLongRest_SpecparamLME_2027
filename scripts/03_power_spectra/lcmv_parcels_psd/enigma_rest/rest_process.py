@@ -20,6 +20,7 @@ import io
 import json
 from itertools import chain
 from pathlib import Path
+import sys
 import pandas as pd
 
 import mne
@@ -28,7 +29,11 @@ from scipy.stats import zscore, trim_mean
 
 from enigmeg.process_meg import process, _check_maxfilter
 from enigmeg import mod_label_extract
-from source.rest_epoch_config import REST_START_TIME, REST_END_TIME, REST_EPOCH_LEN
+SCRIPTS_DIR = Path(__file__).resolve().parents[3]
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from common.rest_epoch_config import REST_START_TIME, REST_END_TIME, REST_EPOCH_LEN
 
 
 def extract_parcel_time_courses(

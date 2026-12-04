@@ -2,7 +2,8 @@
 '''
 Filename: meglong_covariates_createtsv.py
 
-Description: Saves the covariates in a tsv file inside /sandbox/mc06/data/.      
+Description: Saves covariates to data/common/meglong_covariates.tsv.
+Use --output-file to generate a separate file for validation.
 
 Author: Maité Crespo García
 Affiliation: MRC Cognition and Brain Sciences Unit, Cambridge, UK
@@ -11,41 +12,44 @@ Version: 1.0
 '''
 
 # Imports
-from IPython.display import display, Markdown
-import numpy as np
+import argparse
 import os
+from pathlib import Path
+
 import pandas as pd
-pd.options.mode.chained_assignment = None  # default='warn'
-import warnings # pymer4 needs to be updated to python3.1, so suppress warning to do with dataframe
-warnings.filterwarnings("ignore", category=FutureWarning, message=".*DataFrame.applymap.*")
-import sys
 
-if os.name == 'nt':
-    cfgdir = r"U:\Documents\CamCAN\code\maipy"
-else:
-    cfgdir = "/imaging/camcan/sandbox/mc06/code/maipy"
-
-sys.path.insert(1, cfgdir)
-import mcgdirs as dirs
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+COMMON_DATA = REPOSITORY_ROOT / "data/common"
+INTERMEDIATE_DIR = REPOSITORY_ROOT / "data/derivatives/covariates"
+DEMOGRAPHICS_FILE = REPOSITORY_ROOT / "data/analysis_ready/demographics.tsv"
+# Original external TIV input root; --tiv-file overrides the volume-table path.
+SANDBOX_DATA = (
+    Path(r"\\cbsu\data\Group\Camcan\sandbox\mc06\data")
+    if os.name == "nt" else Path("/imaging/camcan/sandbox/mc06/data")
+)
 
 # --- Main global variables ---
 pipver = 'stier'
 task = 'rest' # 'emptyroom'
 megtypes = ['mag','grad']
 
-covariate = 'tiv' #'headmov' #'headpos' # 'sex' #'heartrate' #'headmov', 
+covariate = 'tiv'  # 'sex', 'headpos', 'headmov', or 'tiv'
 
 overwrite = False
 
 # ---- File with subjects and arms ----
-subjlistfile = os.path.join(dirs.mysandboxdatadir,f'meglong_{task}_subjects.tsv')
+subjlistfile = COMMON_DATA / f'meglong_{task}_subjects.tsv'
 
 # ---- Define the file with the covariates ----
-covariates_file = os.path.join(dirs.mysandboxdatadir, 'meglong_covariates.tsv')
+covariates_file = COMMON_DATA / 'meglong_covariates.tsv'
 
 # --- Functions ---
 # Main code
-def main():
+def main(covariate=covariate, covariates_file=covariates_file,
+         intermediate_dir=INTERMEDIATE_DIR, headpos_file=None, headmov_file=None,
+         tiv_file=None):
+    """Add one covariate, retaining existing rows and already populated columns."""
+    covariates_file = Path(covariates_file)
 
     if os.path.exists(covariates_file):
         # Read the file if it exists
@@ -64,7 +68,11 @@ def main():
                 df_cov = pd.concat([df_cov, pd.DataFrame({'subject':[id], 'phase':[phase]})], ignore_index=True)
 
     # Check if the covariate is already in the dataframe
-    if covariate in df_cov.columns and not overwrite:
+    covariate_columns = (
+        ['headposx', 'headposy', 'headposz'] if covariate == 'headpos'
+        else [covariate]
+    )
+    if all(column in df_cov.columns for column in covariate_columns) and not overwrite:
         print(f'Covariate {covariate} already exists in covariates file. No action taken.')
         return
     
@@ -80,32 +88,20 @@ def main():
     ################################################################################
     # ---- Load covariate data depending on the covariate ----
     ################################################################################
+    covariates_file.parent.mkdir(parents=True, exist_ok=True)
     match covariate:
         case 'sex':
-            participants_file = os.path.join(dirs.camcandir, 'ccrescan', 'BIDS', 'data', "participants.tsv")
-            participants_file_2 = os.path.join(dirs.camcandir, 'ccrescan', 'mri', 'pipeline', 'release001', 'BIDSsep', "participants.tsv")
-            df_pp = pd.read_csv(participants_file, sep='\t', encoding='latin-1')#, encoding='ISO-8859-1')
-            df_pp_2 = pd.read_csv(participants_file_2, sep='\t', encoding='latin-1')#, encoding='ISO-8859-1')
-            for subject in subjects:
-                tmp = df_pp.loc[df_pp['participant_id']==f'sub-{subject}', 'sex'].values
-                if not tmp.size == 0 and not isinstance(tmp[0], float):
-                    df_cov.loc[df_cov['subject']==subject, 'sex'] = tmp[0].replace('\'', '') # remove any whitespace
-                elif isinstance(tmp[0], float) or tmp.size == 0: # if the value is nan or the subject is not found in the first file, look in the second file
-                    tmp2 = df_pp_2.loc[df_pp_2['participant_id']==f'sub-{subject}', 'sex'].values
-                    if not tmp2.size == 0 and not isinstance(tmp2[0], float):
-                        df_cov.loc[df_cov['subject']==subject, 'sex'] = tmp2[0].replace('\'', '') # remove any whitespace
-                else:
-                    print(f'Subject {subject}: no sex found.')
+            demographics = pd.read_csv(DEMOGRAPHICS_FILE, sep='\t')
+            sex_by_subject = demographics.set_index('subject', verify_integrity=True)['sex']
+            # Retain the M/F coding of the existing covariates table.
+            sex_by_subject = sex_by_subject.replace({'Male': 'M', 'Female': 'F'})
+            df_cov['sex'] = df_cov['subject'].map(sex_by_subject)
 
             df_cov.to_csv(covariates_file, sep='\t', index=False)
 
         case 'headpos':
-            bids_project_folder = 'BIDS_long_p5_rest_arm1'
-            headpos_deriv_folder = f'mne-bids-pipeline_stier_filt0.1-145Hz_fs300Hz_trans_z44mm'
-            headpos_deriv_root = os.path.join(dirs.mysandboxdatadir, bids_project_folder,
-                        'derivatives', headpos_deriv_folder)
-            loaddir = os.path.join(headpos_deriv_root, 'datachecks', 'headpos')
-            loadfile = os.path.join(loaddir, f'headpos_{task}_longit_trans_z44mm.tsv')
+            loadfile = (Path(headpos_file) if headpos_file is not None else
+                        Path(intermediate_dir) / f'headpos_{task}_longit.tsv')
             # Load head position deviation data
             headposdf = pd.read_csv(loadfile, sep='\t')
             space = 'Device'
@@ -121,18 +117,11 @@ def main():
             df_cov.to_csv(covariates_file, sep='\t', index=False)
     
         case 'headmov':
-            loaddir = os.path.join(dirs.mysandboxdatadir, f'meglong_{task}_headmov.tsv')
+            loaddir = (Path(headmov_file) if headmov_file is not None else
+                       Path(intermediate_dir) / f'meglong_{task}_headmov.tsv')
             headmovdf = pd.read_csv(loaddir, sep='\t')
             headmovdf.rename(columns={'Subject': 'subject', 'Phase': 'phase', 'STD_EuclidDist_Headposmm': 'headmov'}, inplace=True)
             df_cov = df_cov.merge(headmovdf[['subject', 'phase', 'headmov']], on=['subject', 'phase'], how='left')
-            df_cov.to_csv(covariates_file, sep='\t', index=False)
-
-        case 'heartrate':
-            loaddir = os.path.join(dirs.mysandboxdatadir, 'MEGlong_ECG_af0_sqilqt0_3_mdt0_5_rt0_7')
-            heartratedf = pd.read_csv(os.path.join(loaddir, f'meanHR_allsubjects.csv'), sep=',')
-            heartratedf.rename(columns={'Subject': 'subject', 'Phase': 'phase', 'HR_bpm_avg300sWindows': 'heartrate'}, inplace=True)
-            df_cov = df_cov.merge(heartratedf[['subject', 'phase', 'heartrate']], on=['subject', 'phase'], how='left')
-            df_cov['heartrate'].replace(0, np.nan, inplace=True)  # replace 0 values with nan
             df_cov.to_csv(covariates_file, sep='\t', index=False)
 
         case 'tiv':
@@ -142,7 +131,8 @@ def main():
             # read eTIV from this other subject here:
             #\\cbsu\data\Group\Camcan\ccrescan\BIDS\data\derivatives\freesurf_long\sub-CC220518_ses-P2\stats\aseg.stats
             
-            tivfile = os.path.join(dirs.mysandboxdatadir, 'aseg_vol_table_23-02-2026.tsv')
+            tivfile = (Path(tiv_file) if tiv_file is not None else
+                       SANDBOX_DATA / 'aseg_vol_table_23-02-2026.tsv')
             tivdf = pd.read_csv(tivfile, sep='\t')
             tivdf.rename(columns={'Measure:volume': 'subject_phase', 'EstimatedTotalIntraCranialVol': 'tiv'}, inplace=True)
 
@@ -151,6 +141,14 @@ def main():
             tivdf['phase'] = tivdf['phase'].str.lower()
 
             df_cov = df_cov.merge(tivdf[['subject', 'phase', 'tiv']], on=['subject', 'phase'], how='left')
+            # Use the same participant's P2 TIV when their P5 estimate is missing.
+            p2_tiv = df_cov.loc[df_cov['phase'] == 'p2'].set_index(
+                'subject', verify_integrity=True
+            )['tiv']
+            missing_p5 = (df_cov['phase'] == 'p5') & df_cov['tiv'].isna()
+            df_cov.loc[missing_p5, 'tiv'] = (
+                df_cov.loc[missing_p5, 'subject'].map(p2_tiv)
+            )
             df_cov.to_csv(covariates_file, sep='\t', index=False)
 
         case _:
@@ -161,4 +159,22 @@ def main():
      
      
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output-file", type=Path, default=covariates_file,
+        help="Output TSV (default: data/common/meglong_covariates.tsv).",
+    )
+    parser.add_argument(
+        "--covariates", nargs="+", choices=['sex', 'headpos', 'headmov', 'tiv'],
+        default=['sex', 'headpos', 'headmov', 'tiv'],
+        help="Covariates to add; existing columns are retained (default: all four).",
+    )
+    parser.add_argument("--intermediate-dir", type=Path, default=INTERMEDIATE_DIR,
+                        help="Directory containing generated head-position/movement TSVs.")
+    parser.add_argument("--headpos-file", type=Path, default=None)
+    parser.add_argument("--headmov-file", type=Path, default=None)
+    parser.add_argument("--tiv-file", type=Path, default=None)
+    args = parser.parse_args()
+    for selected_covariate in args.covariates:
+        main(selected_covariate, args.output_file, args.intermediate_dir,
+             args.headpos_file, args.headmov_file, args.tiv_file)

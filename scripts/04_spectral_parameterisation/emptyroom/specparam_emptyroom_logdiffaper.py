@@ -41,6 +41,7 @@ import matplotlib.pyplot as plt
 import mne
 import numpy as np
 import os
+from pathlib import Path
 import pandas as pd
 import time
 
@@ -84,7 +85,10 @@ er_component = 'total' #'peak' #'aperiodic'  #
 package = 'specparam' #'fooof' # irasa
 
 fitting_param = 'finley' #'schmidt' #'oursv2' 
-jsonfile = os.path.join(f'aperiodic_fitting_params_{fitting_param}.json')
+jsonfile = (
+    Path(__file__).resolve().parents[1]
+    / f'aperiodic_fitting_params_{fitting_param}.json'
+)
 
 if os.path.exists(jsonfile):
     with open(jsonfile) as json_file:
@@ -131,7 +135,7 @@ else:
         'max_n_peaks': max_n_peaks
     }
 
-    json.dump(fitting_param_dict, open(f'aperiodic_fitting_params_{fitting_param}.json', 'w'), indent=4)
+    json.dump(fitting_param_dict, open(jsonfile, 'w'), indent=4)
 
 psddesc = f'dur{cropdata}sepo{epoch_duration}s{powmethod}'
 er_psddesc = f'dur{er_cropdata}sepo{epoch_duration}s{powmethod}'

@@ -2,7 +2,7 @@
 
 Compare A0 * dA * sex against sex (random subject intercept in both models),
 using ML likelihood-ratio Chisq and Kenward-Roger F tests as in
-source/new_lmeF_perm_parcels_beta.py. Preserve two-session subject blocks in
+source/lmeF_perm_parcels_rest.py. Preserve two-session subject blocks in
 shared permutations. Correct F and Chisq using maximum statistics, and F using
 positive-tail maximum TFCE, across channels and then channels plus parameters.
 """

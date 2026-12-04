@@ -42,11 +42,11 @@ from mne.preprocessing import annotate_muscle_zscore
 import numpy as np
 import pandas as pd
 
-CODE_DIR = Path(__file__).resolve().parents[2]
+CODE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE_DIR))
 from maipy import mcgdirs as dirs
-from source.dataset import get_subjects
-from source.rest_epoch_config import (
+from common.dataset import get_subjects
+from common.rest_epoch_config import (
     REST_START_TIME, REST_END_TIME, REST_EPOCH_LEN,
     stier_selection_description, stier_selection_filename,
 )

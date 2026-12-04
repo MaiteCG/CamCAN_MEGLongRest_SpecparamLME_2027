@@ -27,6 +27,7 @@ Date: 29-Jan-2026 (last modified)
 import json
 import numpy as np
 import os
+from pathlib import Path
 import pandas as pd
 import time
 import logging
@@ -85,7 +86,10 @@ aperiodic_mode = 'knee' if knee else 'fixed'
 
 fitting_param = 'finley' #'oursv2' # 'oursv1' #
 
-jsonfile = os.path.join(f'aperiodic_fitting_params_{fitting_param}.json')
+jsonfile = (
+    Path(__file__).resolve().parents[2] / '04_spectral_parameterisation'
+    / f'aperiodic_fitting_params_{fitting_param}.json'
+)
 if os.path.exists(jsonfile):
     with open(jsonfile) as json_file:
         json_dict = json.load(json_file)

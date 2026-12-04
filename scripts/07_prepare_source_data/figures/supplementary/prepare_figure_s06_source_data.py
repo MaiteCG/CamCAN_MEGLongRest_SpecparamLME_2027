@@ -54,7 +54,7 @@ PACKAGE = 'specparam' #'fooof' # irasa
 
 FITTING_PARAM = 'finley'
 
-JSONFILE = (REPOSITORY_ROOT / 'scripts/04_spectral_parameterisation/sens'
+JSONFILE = (REPOSITORY_ROOT / 'scripts/04_spectral_parameterisation'
             / f'aperiodic_fitting_params_{FITTING_PARAM}.json')
 FREQ_RANGE = None
 if JSONFILE.exists():

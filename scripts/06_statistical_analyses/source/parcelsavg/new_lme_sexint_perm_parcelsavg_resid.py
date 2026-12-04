@@ -1,6 +1,6 @@
 """Sex-interaction LME with residualised sex interactions on averaged parcels.
 
-Adapt new_lmeF_perm_parcels_beta.py's parcel inputs and corrected-stat selection
+Adapt lmeF_perm_parcels_rest.py's parcel inputs and corrected-stat selection
 with the averaged-response LME/permutation workflow in
 sens/new_lme_sexint_perm_topoavg.py. Following new_lme_sexint_parcelsavg_v3.R,
 project the three sex interactions off the A0 * dA + sex baseline using
@@ -65,7 +65,7 @@ WITHOFFSET_STR = '_withoffset' if WITHOFFSET else ''
 
 
 N_PERM = 10000 # number of randomisations for this averaged-response analysis
-SOURCE_N_PERM = 10000 # number used by new_lmeF_perm_parcels_beta.py (source folder only)
+SOURCE_N_PERM = 10000 # number used by lmeF_perm_parcels_rest.py (source folder only)
 MIN_SUBJECTS = 70 # minimum complete subjects required for the parcel-average LME
 
 POSTFIX = '' #'_peakminustotalnoise' if logdiff else ''
@@ -115,7 +115,7 @@ SEX_CONTRASTS = {'Female': -1 / np.sqrt(2), 'Male': 1 / np.sqrt(2)}
 RESIDUAL_NAMES = ['SexByA0_r', 'SexBydA_r', 'SexByA0dA_r']
 BASELINE_NAMES = ['(Intercept)', 'A0', 'dA', 'sex1', 'A0:dA']
 FIXED_EFFECTS = 'A0 * dA + sex + ' + ' + '.join(RESIDUAL_NAMES)
-# Choose a corrected TSV written by new_lmeF_perm_parcels_beta.py.
+# Choose a corrected TSV written by lmeF_perm_parcels_rest.py.
 # Other choices include corrected_max_f_stats.tsv and corrected_max_chisq_stats_allparams.tsv.
 SELECTION_STATS_FILE = 'corrected_tfce_f_stats_allparams.tsv' #'corrected_tfce_f_stats.tsv' #
 SELECTION_P_THRESHOLD = 0.05

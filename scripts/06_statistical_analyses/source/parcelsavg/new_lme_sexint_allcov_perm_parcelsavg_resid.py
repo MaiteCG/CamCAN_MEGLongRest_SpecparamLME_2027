@@ -55,7 +55,7 @@ WITHOFFSET_STR = '_withoffset' if WITHOFFSET else ''
 
 
 N_PERM = 10000 # number of randomisations for this averaged-response analysis
-SOURCE_N_PERM = 10000 # number used by new_lmeF_perm_parcels_beta.py (source folder only)
+SOURCE_N_PERM = 10000 # number used by lmeF_perm_parcels_rest.py (source folder only)
 MIN_SUBJECTS = 70 # minimum complete subjects required for the parcel-average LME
 
 POSTFIX = '' #'_peakminustotalnoise' if logdiff else ''
@@ -105,7 +105,7 @@ NUMERIC_COVARIATES = [name for name in COVARIATES if name != 'sex']
 EFFECTS_OF_INTEREST = [
     'A0', 'dA', 'A0:dA', 'sex1', 'SexByA0_r', 'SexBydA_r', 'SexByA0dA_r',
 ] + NUMERIC_COVARIATES
-# Choose a corrected TSV written by new_lmeF_perm_parcels_beta.py.
+# Choose a corrected TSV written by lmeF_perm_parcels_rest.py.
 # Other choices include corrected_max_f_stats.tsv and corrected_max_chisq_stats_allparams.tsv.
 SELECTION_STATS_FILE = 'corrected_tfce_f_stats_allparams.tsv' #'corrected_tfce_f_stats.tsv' #
 SELECTION_P_THRESHOLD = 0.05

@@ -390,7 +390,7 @@ python scripts/07_prepare_source_data/figures/supplementary/prepare_figure_s06_s
 ```
 
 Preparation reads `data/common/meglong_rest_subjects.tsv` and the repository
-Finley JSON in `scripts/04_spectral_parameterisation/sens/`. Configure its
+Finley JSON in `scripts/04_spectral_parameterisation/`. Configure its
 external `DATA_DIR` for the BIDS derivatives. Sensor input TSVs come from
 `aperiodic_filt0.1-145Hz_fs300Hz_trans_z44mm/sub-{subject}/meg/`; parcel raw-result
 CSVs come from `after_enigma/fooof_results/sub-{subject}/ses-{session}/`.
@@ -968,3 +968,200 @@ and numerical precision. It displays each model's saved `Corrected_p`, bolding
 values below 0.05. All 16 rows match the reference. Sex coding, residualised
 interactions and original correction families are unchanged; no analyses or
 corrections are rerun. Regeneration replaces only S15 outputs.
+
+
+## Prepare the common covariates table
+
+`scripts/05_prepare_analysis_data/covariates/meglong_covariates_createtsv.py`
+reads participants from `data/common/meglong_rest_subjects.tsv` and sex from
+`data/analysis_ready/demographics.tsv`, retaining the covariate table's `M`/`F`
+coding. Head-position and movement TSVs are read from
+`data/derivatives/covariates/` by default. TIV retains its original external
+volume-table input; `--tiv-file` overrides that path. Heart rate is not generated.
+
+The intermediate generators are in the same stage 05 covariates directory:
+
+- `headcenter_createtsv.py` fits sphere-centre coordinates in head/device
+  space and radius in millimetres from the selected FIF metadata. Age columns
+  and the original exclusion list are retained. `--input-source raw` (default)
+  reads `rawdata/` and writes `headpos_rest_longit_raw.tsv`;
+  `--input-source derivatives` reads the preprocessing directory without
+  `trans_z44mm` and writes `headpos_rest_longit.tsv`.
+  `--processing` selects `sss` (default), `filt` or `filtecg04eog08` for
+  derivative files. Only measurement metadata are read. The script uses the
+  stored head-to-device transform; it does not apply another transformation.
+  The two source branches have distinct output names to avoid mixing them.
+  Transformed derivative inputs are deliberately unsupported because these
+  covariates should represent the original head position. The builder defaults
+  to `headpos_rest_longit.tsv`; use `--headpos-file` for a raw-derived table.
+- `headmov_createtsv.py` reads the existing preprocessing
+  `*_headpos.txt` files and saves `meglong_rest_headmov.tsv`. The covariate is
+  the population SD (`numpy.std`, ddof=0) of distances from the coordinate-wise
+  median head position, in millimetres. Original calculations use all available
+  timestamps without resampling. Historical `*_mm_per_s` diagnostic columns
+  retain their original per-interval displacement calculation; irregular time
+  intervals are not explicitly divided out.
+
+For the normal intermediate location, run from the repository root:
+
+```bash
+python scripts/05_prepare_analysis_data/covariates/headcenter_createtsv.py --data-dir /imaging/camcan/sandbox/mc06/data --input-source derivatives
+python scripts/05_prepare_analysis_data/covariates/headmov_createtsv.py --data-dir /imaging/camcan/sandbox/mc06/data
+```
+
+Both use the repository participant list; the head-centre script also uses the
+repository age table. `--subjects-file`, `--age-file` (head centre only), and
+`--output-dir` override these locations. Existing intermediate files are skipped
+unless `--overwrite` is supplied. Raw recordings, preprocessing derivatives and
+original scripts remain external and unchanged.
+
+For a fully temporary review run, use a fresh folder:
+
+```bash
+covariate_workdir=$(mktemp -d /tmp/camcan_covariates.XXXXXX)
+python scripts/05_prepare_analysis_data/covariates/headcenter_createtsv.py --data-dir /imaging/camcan/sandbox/mc06/data --input-source derivatives --output-dir "$covariate_workdir"
+python scripts/05_prepare_analysis_data/covariates/headmov_createtsv.py --data-dir /imaging/camcan/sandbox/mc06/data --output-dir "$covariate_workdir"
+python scripts/05_prepare_analysis_data/covariates/meglong_covariates_createtsv.py --intermediate-dir "$covariate_workdir" --output-file "$covariate_workdir/meglong_covariates.tsv"
+```
+
+Validation of this migration checked all 266 movement rows against the existing
+source table (maximum difference below 1e-14 mm) and four head-position rows
+(one participant from each arm, both phases). The regenerated head-position
+coordinates differed from the saved source table by up to 1.231 mm in device
+space when using raw inputs, despite retaining the original fitting expression. The cause has not been
+established; review this discrepancy before replacing existing head-position
+covariates. A full temporary assembly using the existing full head-position
+table plus regenerated movement matched the common reference within 5e-9 mm
+for these covariates, with identical row order, sex and TIV. The existing common
+file was not modified.
+
+An earlier diagnostic input-branch comparison used two participants (one per arm) at
+both phases, with derivative processing tag `sss`. Relative to the saved common
+covariate head positions, maximum absolute differences in device x/y/z were
+7.6713/17.4432/17.0312 mm for `derivatives-trans` and
+0.4153/0.3847/1.2307 mm for `derivatives`. Neither branch reproduced the saved
+values in this subset. Selecting the transformed directory therefore does not
+by itself resolve the provenance discrepancy. The transformed-input option was subsequently removed. Saved covariates were
+unchanged; no replacement was made. Metadata-only `read_info` fitting was verified against
+`read_raw_fif(..., preload=False).info` on a transformed recording and produced
+exactly identical sphere-fit results.
+
+The builder also accepts `--headpos-file` and `--headmov-file` to read existing
+legacy tables directly. There is no automatic fallback to external versions of
+these tables, so a missing intermediate cannot silently select older data.
+
+The default output is `data/common/meglong_covariates.tsv`. Existing covariate
+columns are skipped. To rebuild independently without modifying that file,
+use a fresh temporary output path, for example from the repository root:
+
+```bash
+python scripts/05_prepare_analysis_data/covariates/meglong_covariates_createtsv.py --output-file /tmp/camcan_covariates_check/meglong_covariates.tsv
+```
+
+The default selection adds sex, head position, head movement and TIV, in that
+order. Use `--covariates` to select a subset. Missing P5 TIV is copied from
+the same participant's P2 TIV; existing P5 estimates are retained. Other missing
+source matches remain missing. The existing common table is not used to fill
+missing values.
+
+
+## Source parcel table and analysis directories
+
+The current source-data chain is:
+
+1. `scripts/05_prepare_analysis_data/sources/rest_band_tables.py` writes
+   dataset-by-parcel CSVs such as `beta_power_aslongpaper.csv`,
+   `beta_peak_frequency_aslongpaper.csv` and `exponent_aslongpaper.csv`.
+2. `scripts/06_statistical_analyses/source/omnibus/lmeF_perm_parcels_rest.py`
+   reads those CSVs and writes parcel-wise model comparisons and corrections.
+3. The basic, one-covariate and all-covariate scripts in
+   `scripts/06_statistical_analyses/source/parcelsavg/` read the same CSV
+   directory plus the omnibus selection and F-weight statistics.
+
+All these scripts currently use the following external directory, relative to
+`dirs.mysandboxdatadir`:
+
+```text
+BIDS_long_p5_rest_arm1/derivatives/aperiodic_filt0.1-145Hz_fs300Hz/stats/
+├── parcels/
+│   ├── <measure>_aslongpaper.csv
+│   └── lmeF_clusmass_finley_2betas_10000rand/
+│       └── <parameter>/             # Observed and corrected omnibus statistics
+└── parcelsavg/                     # Averaged-response analysis results
+```
+
+This source chain uses the directory without `trans_z44mm`. Sensor analyses
+retain their separately configured transformed-data directories. The omnibus
+currently requests 14 parameters, while each parcel-average script requests 11;
+their configured correction families remain separate. The omnibus performs a
+70-complete-subject eligibility check before processing a parameter. Its
+across-parameter correction uses the eligible parameter set.
+
+The shared Finley settings are at
+`scripts/04_spectral_parameterisation/aperiodic_fitting_params_finley.json`.
+Stage 04 fits, stage 05 sensor/control group-table exporters and the S06 source
+exporter resolve this file relative to their own locations. Other external
+inputs and legacy helper imports still require the setup described in the
+README; this directory review did not execute fitting or permutation analyses.
+
+
+## Phase 5 sleepiness and age
+
+`scripts/06_statistical_analyses/sleepiness.py` adapts the original
+`preprocessing/stier/sleepiness.py`. It reads the repository age table and an
+external sleepiness/time CSV; the latter is not copied into the repository.
+From the repository root:
+
+```bash
+python scripts/06_statistical_analyses/sleepiness.py --sleepiness-file /path/to/MEGSleepResults_time.csv
+```
+
+Optional `--age-file` and `--output-dir` arguments override the default
+`data/common/meglong_rest_age.tsv` and `results/statistical_results/sleepiness/`
+paths. Coefficient tables are saved as `sleepiness_age_lme_results.tsv` and
+`sleepiness_age_afternoon_lme_results.tsv`. Existing files are protected unless
+`--overwrite` is supplied.
+
+The script retains the original manual score/time amendments, participant inner
+join, mean-centred Phase 5 age, sleepiness standardisation using the sample SD,
+and afternoon definition (session hour >= 12). It retains both original formulas:
+`score ~ age + (1|subject)` and `score ~ age * afternoon + (1|subject)`.
+This is a Phase 5-only analysis, generally with one observation per participant,
+so the participant random intercept requires methodological review before running
+or interpreting these models. The available inputs reproduce 132 rows for 131
+participants, including one duplicate participant row; this is preserved and its
+count is printed for review. Migration preserves the formulas rather than silently replacing them.
+No spectral-parameter models are fitted by this script.
+
+
+## Shared parcel and epoch helpers
+
+`scripts/common/parcels.py` and `scripts/common/rest_epoch_config.py` are copied
+from the working source directory. Parcel annotation ordering, ROI definitions,
+and epoch constants/selection filenames are preserved. The parcel helper no
+longer imports or registers the external `source` package for serialization;
+repository helpers are importable from the workers' configured script paths.
+
+The following callers import from `common.parcels` or `common.rest_epoch_config`:
+
+- `scripts/02_preprocessing_sources/bad_epochs_stier_4s.py`
+- `scripts/03_power_spectra/lcmv_parcels_psd/run_enigma_rest.py`
+- `scripts/03_power_spectra/lcmv_parcels_psd/enigma_rest/rest_process.py`
+- `scripts/05_prepare_analysis_data/sources/rest_band_tables.py`
+- `scripts/06_statistical_analyses/source/omnibus/lmeF_perm_parcels_rest.py`
+
+Their import roots resolve relative to `__file__`, and the STIER/ENIGMA worker
+paths include the repository's `scripts/` directory. Dataset imports in these
+entry points also use the existing `common.dataset`. External `maipy.mcgdirs`
+and the ENIGMA-MEG installation remain separate runtime requirements.
+
+
+## Single-recording head-centre test
+
+`scripts/05_prepare_analysis_data/covariates/headcenter_test_createtsv.py` reads
+only the original CC120049/P2 resting-state FIF metadata under the
+`/imaging/camcan/ccrescan/BIDS/data` session-based BIDS tree. It uses the same
+sphere fitting and units as the main head-centre generator and writes a separate
+`data/derivatives/covariates/headpos_rest_test.tsv`. `--output-file` selects a
+temporary destination; existing test output requires `--overwrite`. It does not
+modify the normal head-position intermediates or common covariate table.

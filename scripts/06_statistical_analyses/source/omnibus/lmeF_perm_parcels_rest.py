@@ -1,4 +1,6 @@
 """
+Rest parcel omnibus F-statistics and permutation correction.
+
 LME age * sex interaction, F test against the null model without the age factors, applied over all PARCELS, to obtain the spatial distribution of the effects. Then, it performs a CLUSTER-based permutation test to obtain the corrected p-values for the effects of interest.
 
 This script implements a permutation scheme for a linear mixed effects model
@@ -28,12 +30,11 @@ import os.path as op
 from nibabel.freesurfer.io import read_annot, read_geometry
 from scipy import sparse
 
-CODE_DIR = Path(__file__).resolve().parents[1]
+CODE_DIR = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(CODE_DIR))
 
-import source
-from source.dataset import get_agefactors_df
-from source.parcels import get_labels_names
+from common.dataset import get_agefactors_df
+from common.parcels import get_labels_names
 
 import maipy.mcgdirs as dirs
 DATA_DIR = Path(dirs.mysandboxdatadir)
@@ -45,7 +46,7 @@ FSAVERAGE_DIR = FREESURFER_DIR / "fsaverage"
 # LOAD_STATS_DIR = DERIV_DIR / "after_enigma" / "fooof_results" / "stats"
         
 
-STATS_DIR = DATA_DIR / "BIDS_long_p5_rest_arm1" / "derivatives" / "aperiodic_filt0.1-145Hz_fs300Hz_trans_z44mm" / "stats"
+STATS_DIR = DATA_DIR / "BIDS_long_p5_rest_arm1" / "derivatives" / "aperiodic_filt0.1-145Hz_fs300Hz" / "stats"
 
 ICSELECTION = 'ecg04eog08' # set to 'ecg04eog08' for clean data, 'eog08' for data with only EOG removed, 'allbutecg04' for data with only ECG components in, all brain and EOG data removed.
 
@@ -83,7 +84,6 @@ else:
 
 # LOAD_DIR = STATS_DIR / LOAD_FOLDER
 SAVE_DIR = STATS_DIR / 'parcels' / LOAD_FOLDER
-SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
 LOAD_STATS_DIR = STATS_DIR / 'parcels'
 
@@ -114,17 +114,17 @@ EFFECTS_OF_INTEREST = [
                 "A0:dA",
             ]
 
-PARAMETERS_OF_INTEREST = ['low_beta_band_power', 'low_beta_peak_frequency', 'high_beta_band_power', 'high_beta_peak_frequency','exponent', 'alpha_band_power', 'beta_band_power', 'alpha_peak_frequency', 'beta_peak_frequency',] #, 'gamma_band_power'] #, 'theta_band_power', 'theta_peak_frequency', 
-
+PARAMETERS_OF_INTEREST = ['high_alpha_band_power', 'high_alpha_peak_frequency', 'low_alpha_band_power', 'low_alpha_peak_frequency', 'exponent', 'alpha_band_power', 'alpha_peak_frequency', 'beta_band_power', 'beta_peak_frequency', 'low_beta_band_power', 'low_beta_peak_frequency', 'high_beta_band_power', 'high_beta_peak_frequency', 'gamma_band_power'] #, ] #,  'theta_band_power', 'theta_peak_frequency', 
+# 
 COVARIATES_FILE = DATA_DIR / 'meglong_covariates.tsv'
 
 THRESHOLD_TFCE = dict(start=0, step=0.5)
 
 def main():
 
-    parcel_adjacency, parcels_names = load_parcel_adjacency_and_names()
-
-    parameters_completed = np.zeros(len(PARAMETERS_OF_INTEREST), dtype=bool)
+    # Read parcel names without writing adjacency or creating result directories.
+    parcels_names = [name.replace('-', '_') for name in get_labels_names(str(FREESURFER_DIR))]
+    prepared_parameters = {}
 
     for parameter in PARAMETERS_OF_INTEREST:
         parameter_str = parameter.replace('_band', '')
@@ -153,6 +153,30 @@ def main():
         
         # 6. Change encoding of categorical variables (sex)
         data_df['sex'] = data_df['sex'].map({"'M'": 'Male', "'F'": 'Female', "F'": 'Female', "M": 'Male', "F": 'Female'})
+
+        counts = count_complete_subjects(data_df, parcels, covariates_list)
+        n_eligible = int((counts >= MIN_SUBJECTS).sum())
+        if not n_eligible:
+            maximum = int(counts.max()) if len(counts) else 0
+            print(f"Skipping {parameter}: no parcel has at least {MIN_SUBJECTS} "
+                  f"complete subjects (maximum: {maximum}).")
+            continue
+        print(f"{parameter}: {n_eligible}/{len(parcels)} parcels meet "
+              f"the {MIN_SUBJECTS}-complete-subject requirement.")
+        prepared_parameters[parameter] = (data_df, parcels, covariates_list)
+
+    if not prepared_parameters:
+        print("No parameters meet the complete-subject requirement; no results created.")
+        return
+
+    SAVE_DIR.mkdir(parents=True, exist_ok=True)
+    parcel_adjacency, adjacency_names = load_parcel_adjacency_and_names()
+    if list(adjacency_names) != parcels_names:
+        raise ValueError("Cached adjacency parcel names do not match the input parcel order.")
+    parameters_of_interest = list(prepared_parameters)
+    parameters_completed = np.zeros(len(parameters_of_interest), dtype=bool)
+    for parameter in parameters_of_interest:
+        data_df, parcels, covariates_list = prepared_parameters[parameter]
 
         # 7. Compute the observed statistics for each channel of the current parameter using the original data. If the observed statistics have already been computed and saved, this step will be skipped unless OVERWRITE is set to True.
         print(f"Computing observed statistics for parameter: {parameter}")
@@ -216,7 +240,7 @@ def main():
             if incomplete:
                 raise RuntimeError(f'{parameter}: {len(incomplete)} permutations remain incomplete.')
             if not incomplete:
-                parameters_completed[PARAMETERS_OF_INTEREST.index(parameter)] = True
+                parameters_completed[parameters_of_interest.index(parameter)] = True
                 print("All permutations have been computed.")
 
                 # --------------------------------------------------------------
@@ -398,7 +422,7 @@ def main():
                 )
             return values
         
-        for parameter in PARAMETERS_OF_INTEREST:
+        for parameter in parameters_of_interest:
             parameter_dir = SAVE_DIR / parameter
 
             # Read each parameter's complete max-stat arrays once.
@@ -424,7 +448,7 @@ def main():
         np.save(SAVE_DIR / "max_stats_across_parameters.npy", max_stats_across_parameters)
 
         # Compute corrected p-values for each parcel of each parameter, based on the maximum statistics.
-        for parameter in PARAMETERS_OF_INTEREST:
+        for parameter in parameters_of_interest:
 
             chisq_stats = load_observed_stats(parameter, stat_type='chisq')
             f_stats = load_observed_stats(parameter, stat_type='f')
@@ -463,7 +487,7 @@ def main():
         max_tfce_across_parameters = np.full(N_PERM, -np.inf)
         tfce_results_across_parameters = {}
 
-        for parameter in PARAMETERS_OF_INTEREST:
+        for parameter in parameters_of_interest:
             parameter_dir = SAVE_DIR / parameter
             # Use the files produced by the current within-parameter step.
             null_tfce = checked_array(
@@ -484,7 +508,7 @@ def main():
 
         np.save(SAVE_DIR / "max_tfce_across_parameters.npy", max_tfce_across_parameters)
 
-        for parameter in PARAMETERS_OF_INTEREST:
+        for parameter in parameters_of_interest:
             f_stats = load_observed_stats(parameter, stat_type='f')
             f_stats = f_stats.loc[parcels_names].copy()
 
@@ -507,7 +531,7 @@ def main():
     print("Permutation testing completed.")
 
     # Plot the corrected observed clusters on brain plots
-    for parameter in PARAMETERS_OF_INTEREST:
+    for parameter in parameters_of_interest:
         plot_clusters_on_brain(parameter, SAVE_DIR, FREESURFER_DIR, correction_type='tfce', allparams=True)
         plot_clusters_on_brain(parameter, SAVE_DIR, FREESURFER_DIR, correction_type='max', allparams=True)
 
@@ -1239,10 +1263,29 @@ def send_to_cluster(data: pd.DataFrame, parameter, parcels, covariates, missing,
     return jobs
 
 
+def count_complete_subjects(df, parcels, covariates):
+    """Count model-ready P2/P5 subject pairs separately for each parcel."""
+    counts = {}
+    for parcel in parcels:
+        columns = ['subject', 'session', 'A0', 'dA', parcel] + covariates
+        complete_rows = df[columns].dropna()
+        complete_rows = complete_rows[complete_rows['session'].isin(['P2', 'P5'])]
+        grouped = complete_rows.groupby('subject')['session']
+        # Require exactly two observations in two distinct sessions.
+        counts[parcel] = int(((grouped.size() == 2) & (grouped.nunique() == 2)).sum())
+    return pd.Series(counts, dtype=int)
+
+
 def run_observed_stats(df, parameter, parcels, covariates):
     """
     Compute the observed statistics for each parameter using the original data.
     """
+    # Protect direct callers as well as the preflight check in main().
+    counts = count_complete_subjects(df, parcels, covariates)
+    if not (counts >= MIN_SUBJECTS).any():
+        print(f"Skipping {parameter}: no parcel has {MIN_SUBJECTS} complete subjects.")
+        return
+
     save_param_dir = SAVE_DIR / parameter
     save_param_dir.mkdir(parents=True, exist_ok=True)
 

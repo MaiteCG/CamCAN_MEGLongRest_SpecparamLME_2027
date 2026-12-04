@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pandas as pd
 
-CODE_ROOT = Path(__file__).resolve().parents[1]
+CODE_ROOT = Path(__file__).resolve().parents[2]
 if str(CODE_ROOT) not in sys.path:
     sys.path.insert(0, str(CODE_ROOT))
 
 from maipy import mcgdirs as dirs
-from source.parcels import get_labels_names
+from common.parcels import get_labels_names
 
 DATA_DIR = Path(dirs.mysandboxdatadir)
 

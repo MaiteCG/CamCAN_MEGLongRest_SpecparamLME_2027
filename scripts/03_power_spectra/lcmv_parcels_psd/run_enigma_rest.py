@@ -11,16 +11,16 @@ import sys
 from pathlib import Path
 
 
-CODE_DIR = Path(__file__).resolve().parents[1]
-SOURCE_DIR = CODE_DIR / 'source'
+CODE_DIR = Path(__file__).resolve().parents[2]
+SOURCE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(CODE_DIR))
 sys.path.insert(0, str(SOURCE_DIR))
 
 from maipy import mcgdirs as dirs
 
-from dataset import get_subjects
+from common.dataset import get_subjects
 from enigma_rest.rest_process import RestProcess
-from source.rest_epoch_config import (
+from common.rest_epoch_config import (
     REST_START_TIME, REST_END_TIME, REST_EPOCH_LEN, stier_selection_filename,
 )
 
@@ -54,7 +54,7 @@ RUN_ON_CLUSTER = True  # Set to False for local processing; True for SLURM clust
 # memory and CPU requests apply to one dataset at a time.
 CPUS_PER_JOB = 4
 CLUSTER_MEM_GB_PER_JOB = 32  # Initial request; calibrate using peak RSS.
-# Planning budgets, matching new_lmeF_perm_parcels_beta.py. These do not
+# Planning budgets, matching lmeF_perm_parcels_rest.py. These do not
 # query cluster availability or account for jobs launched by other scripts.
 CLUSTER_TOTAL_MEM_GB = 840
 CLUSTER_TOTAL_CPUS = None  # Optional total CPU budget; None disables this cap.

@@ -14,107 +14,153 @@ The scripts retain settings and imports from the working analysis directories. S
 
 ```text
 scripts/
-├── 01_preprocessing_sensors/
-│   ├── meg/                          # Custom cleaning and ICA
-│   │   └── mnebids/                  # Rest preprocessing configuration
-│   └── emptyroom/mnebids/            # Empty-room preprocessing configuration
-├── 02_preprocessing_sources/
-│   ├── prep_bem_forward/             # Anatomy/forward configuration and launcher
-│   └── bad_epochs_stier_4s.py        # Source epoch selection
-├── 03_power_spectra/
-│   ├── psd_rest.py                   # Sensor spectra
-│   ├── psd_ecg.py                    # ECG preprocessing and spectra
-│   ├── psd_emptyroom.py              # Empty-room spectra
-│   └── lcmv_parcels_psd/             # Source reconstruction and parcel spectra
-│       └── enigma_rest/              # Rest-specific processing implementation
-├── 04_spectral_parameterisation/
-│   ├── sources/                     # Parcel spectral fitting and band assignment
-│   ├── sens/                        # Sensor fits, components and Finley JSON
-│   ├── ecg/                         # ECG fits and log-relative power
-│   └── emptyroom/                   # Empty-room fits and log-difference covariates
-├── 05_prepare_analysis_data/
-│   ├── prepare_demographics.py      # Participant-level demographics
-│   ├── covariates/                  # Covariate TSV construction
-│   ├── sens/                        # Sensor, ECG and empty-room group tables
-│   └── sources/
-│       └── rest_band_tables.py       # Dataset-by-parcel table assembly
-├── 06_statistical_analyses/
-│   ├── covariates/                  # Age effects on head position, movement and TIV
+├── 01_preprocessing_sensors/            # Sensor and empty-room preprocessing
+│   ├── emptyroom/
+│   │   └── mnebids/
+│   │       └── config_emptyroom.py
+│   └── meg/
+│       ├── mnebids/
+│       │   └── config_rest.py
+│       ├── custom_bad_epochs.py
+│       ├── custom_icaartifacts_schmidt.py
+│       ├── custom_icastep.py
+│       ├── custom_remove_allbutecg04.py
+│       └── custom_remove_icaartifacts.py
+├── 02_preprocessing_sources/            # Anatomy/forward setup and epoch rejection
+│   ├── prep_bem_forward/
+│   │   ├── config_camcanmeg_rest.py
+│   │   └── send_pipeline_jobs.py
+│   └── bad_epochs_stier_4s.py
+├── 03_power_spectra/                    # Sensor, ECG, empty-room and parcel spectra
+│   ├── lcmv_parcels_psd/                # ENIGMA-MEG source reconstruction and parcel PSDs
+│   │   ├── enigma_rest/
+│   │   │   ├── __init__.py
+│   │   │   └── rest_process.py          # Adapted ENIGMA-MEG implementation
+│   │   ├── README.md
+│   │   └── run_enigma_rest.py           # LCMV/parcel-PSD launcher
+│   ├── psd_ecg.py
+│   ├── psd_emptyroom.py
+│   └── psd_rest.py
+├── 04_spectral_parameterisation/        # Spectral fits and shared Finley settings
+│   ├── ecg/
+│   │   ├── specparam_ecg.py
+│   │   └── specparam_ecg_logrelpow.py
+│   ├── emptyroom/
+│   │   ├── specparam_emptyroom.py
+│   │   └── specparam_emptyroom_logdiffaper.py
+│   ├── sens/
+│   │   ├── specparam_components.py
+│   │   └── specparam_rest.py
+│   ├── sources/
+│   │   └── fooof_on_parcels_rest.py
+│   └── aperiodic_fitting_params_finley.json
+├── 05_prepare_analysis_data/            # Demographics, covariates and group tables
+│   ├── covariates/                      # Head-position/movement generation and assembly
+│   │   ├── headcenter_createtsv.py      # Raw/untransformed head-centre extraction
+│   │   ├── headcenter_test_createtsv.py # Single-recording diagnostic
+│   │   ├── headmov_createtsv.py         # Head-movement summaries
+│   │   └── meglong_covariates_createtsv.py # Final covariate-table assembly
+│   ├── sens/
+│   │   ├── specparam_ecg_grouptsv.py
+│   │   ├── specparam_ecg_relpow_grouptsv.py
+│   │   ├── specparam_emptyroom_grouptsv.py
+│   │   └── specparam_rest_grouptsv.py
+│   ├── sources/
+│   │   └── rest_band_tables.py
+│   └── prepare_demographics.py
+├── 06_statistical_analyses/             # Omnibus, averaged-response and control models
+│   ├── covariates/
+│   │   └── meglong_covariates_LME_age_updated.py
+│   ├── sens/
+│   │   ├── omnibus/                     # Sensor-wise omnibus tests and correction
+│   │   │   └── new_lmeF_perm_topo.py
+│   │   └── sensoravg/                   # Sensor-average, ECG and empty-room models
+│   │       ├── new_lme_sexint_perm_ecg_resid.py
+│   │       ├── new_lme_sexint_perm_emptyroom_resid.py
+│   │       └── new_lme_sexint_perm_topoavg_resid.py
 │   ├── source/
-│   │   ├── omnibus/                 # Parcel-wise omnibus tests and correction
-│   │   └── parcelsavg/              # Basic and extended parcel-average LMEs
-│   └── sens/
-│       ├── omnibus/                 # Sensor-wise omnibus tests and correction
-│       └── sensoravg/               # Sensor-average, ECG and empty-room LMEs
-├── 07_prepare_source_data/
+│   │   ├── omnibus/                     # Parcel-wise omnibus tests and correction
+│   │   │   └── lmeF_perm_parcels_rest.py
+│   │   └── parcelsavg/                  # Basic and extended parcel-average models
+│   │       ├── new_lme_sexint_1cov_perm_parcelsavg_resid.py
+│   │       ├── new_lme_sexint_allcov_perm_parcelsavg_resid.py
+│   │       └── new_lme_sexint_perm_parcelsavg_resid.py
+│   └── sleepiness.py
+├── 07_prepare_source_data/              # Manuscript figure/table source-data exporters
 │   ├── figures/
+│   │   ├── supplementary/
+│   │   │   ├── prepare_figure_s02_source_data.py
+│   │   │   ├── prepare_figure_s03_source_data.py
+│   │   │   ├── prepare_figure_s04_source_data.py
+│   │   │   ├── prepare_figure_s05_source_data.py
+│   │   │   ├── prepare_figure_s06_source_data.py
+│   │   │   ├── prepare_figure_s07_source_data.py
+│   │   │   ├── prepare_figure_s08_source_data.py
+│   │   │   └── prepare_figure_s09_source_data.py
 │   │   ├── prepare_figure_02_03_source_data.py
-│   │   ├── prepare_figure_04_source_data.py
-│   │   └── supplementary/
-│   │       ├── prepare_figure_s02_source_data.py
-│   │       ├── prepare_figure_s03_source_data.py
-│   │       ├── prepare_figure_s04_source_data.py
-│   │       ├── prepare_figure_s05_source_data.py
-│   │       ├── prepare_figure_s06_source_data.py
-│   │       ├── prepare_figure_s07_source_data.py
-│   │       ├── prepare_figure_s08_source_data.py
-│   │       └── prepare_figure_s09_source_data.py
+│   │   └── prepare_figure_04_source_data.py
 │   └── tables/
-│       ├── prepare_table_02_03_04_source_data.py
-│       └── supplementary/
-│           ├── prepare_table_s02_source_data.py
-│           ├── prepare_table_s03_source_data.py
-│           ├── prepare_table_s04_source_data.py
-│           ├── prepare_table_s05_source_data.py
-│           ├── prepare_table_s06_source_data.py
-│           ├── prepare_table_s07_source_data.py
-│           ├── prepare_table_s08_source_data.py
-│           ├── prepare_table_s09_source_data.py
-│           ├── prepare_table_s10_source_data.py
-│           ├── prepare_table_s11_source_data.py
-│           ├── prepare_table_s12_source_data.py
-│           ├── prepare_table_s13_source_data.py
-│           ├── prepare_table_s14_source_data.py
-│           └── prepare_table_s15_source_data.py
-├── 08_figures/
+│       ├── supplementary/
+│       │   ├── prepare_table_s02_source_data.py
+│       │   ├── prepare_table_s03_source_data.py
+│       │   ├── prepare_table_s04_source_data.py
+│       │   ├── prepare_table_s05_source_data.py
+│       │   ├── prepare_table_s06_source_data.py
+│       │   ├── prepare_table_s07_source_data.py
+│       │   ├── prepare_table_s08_source_data.py
+│       │   ├── prepare_table_s09_source_data.py
+│       │   ├── prepare_table_s10_source_data.py
+│       │   ├── prepare_table_s11_source_data.py
+│       │   ├── prepare_table_s12_source_data.py
+│       │   ├── prepare_table_s13_source_data.py
+│       │   ├── prepare_table_s14_source_data.py
+│       │   └── prepare_table_s15_source_data.py
+│       └── prepare_table_02_03_04_source_data.py
+├── 08_figures/                          # Main and supplementary figures
+│   ├── supplementary/
+│   │   ├── figure_s02.py
+│   │   ├── figure_s03.py
+│   │   ├── figure_s04.py
+│   │   ├── figure_s05.py
+│   │   ├── figure_s06.py
+│   │   ├── figure_s07.py
+│   │   ├── figure_s08.py
+│   │   └── figure_s09.py
 │   ├── figure_01.py
 │   ├── figure_02.py
 │   ├── figure_03.py
-│   ├── figure_04.py
-│   └── supplementary/
-│       ├── figure_s02.py
-│       ├── figure_s03.py
-│       ├── figure_s04.py
-│       ├── figure_s05.py
-│       ├── figure_s06.py
-│       ├── figure_s07.py
-│       ├── figure_s08.py
-│       └── figure_s09.py
-├── 09_tables/
+│   └── figure_04.py
+├── 09_tables/                           # Main and supplementary tables
+│   ├── supplementary/
+│   │   ├── table_s02.py
+│   │   ├── table_s03.py
+│   │   ├── table_s04.py
+│   │   ├── table_s05.py
+│   │   ├── table_s06.py
+│   │   ├── table_s07.py
+│   │   ├── table_s08.py
+│   │   ├── table_s09.py
+│   │   ├── table_s10.py
+│   │   ├── table_s11.py
+│   │   ├── table_s12.py
+│   │   ├── table_s13.py
+│   │   ├── table_s14.py
+│   │   └── table_s15.py
 │   ├── table_01.py
 │   ├── table_02.py
 │   ├── table_03.py
 │   ├── table_04.py
-│   ├── table_style.py               # Shared publication PNG renderer
-│   └── supplementary/
-│       ├── table_s02.py
-│       ├── table_s03.py
-│       ├── table_s04.py
-│       ├── table_s05.py
-│       ├── table_s06.py
-│       ├── table_s07.py
-│       ├── table_s08.py
-│       ├── table_s09.py
-│       ├── table_s10.py
-│       ├── table_s11.py
-│       ├── table_s12.py
-│       ├── table_s13.py
-│       ├── table_s14.py
-│       └── table_s15.py
-└── common/
-    └── dataset.py                   # Participant and age helpers
+│   └── table_style.py
+└── common/                              # Shared participant, parcel and epoch helpers
+    ├── __init__.py
+    ├── dataset.py
+    ├── parcels.py
+    └── rest_epoch_config.py
 data/
 ├── common/                          # Participant/arm, age and covariate inputs
+│   ├── meglong_rest_subjects.tsv
+│   ├── meglong_rest_age.tsv
+│   └── meglong_covariates.tsv
 ├── analysis_ready/
 │   └── demographics.tsv
 ├── figure_source_data/
@@ -193,7 +239,7 @@ data/
         ├── table_s14_source_data.tsv
         └── table_s15_source_data.tsv
 results/
-├── statistical_results/             # Reserved; currently empty
+├── statistical_results/             # Statistical exports; populated when run
 ├── figures/
 │   ├── Figure_01.png
 │   ├── Figure_02.png
@@ -230,8 +276,14 @@ results/
         └── Table_S15.{tsv,png}
 config/                              # Placeholder only; contains .gitkeep
 docs/                                # Workflow, data dictionary and migration records
+├── workflow.md
+├── data_dictionary.md
+├── provenance.md
+├── methods_layout_changes.md
 └── archive/initial_scaffold/         # Historical generic application scaffold
-environment.yml                      # Inherited environment snapshot
+environment.yml                      # Historical sensor preprocessing/head covariates
+environment_pymer4.yml               # Main environment for most analyses
+environment_enigmameg.yml            # ENIGMA-MEG source-processing environment
 ```
 
 `{tsv,png}` denotes two same-basename output files. The tree includes local
@@ -239,7 +291,7 @@ generated outputs; Git ignores `results/` contents except placeholders.
 Supplementary figures span S02–S09 and supplementary tables span S02–S15.
 
 
-Preprocessing and spectral fitting are separated by recording type. Sensor, ECG and empty-room group-table construction is under `scripts/05_prepare_analysis_data/sens/`. Their direct statistical controls are currently located alongside the sensor-average analyses in `scripts/06_statistical_analyses/sens/sensoravg/`. Correction routines remain embedded in analysis scripts; `scripts/common/` currently contains dataset helpers only.
+Preprocessing and spectral fitting are separated by recording type. Sensor, ECG and empty-room group-table construction is under `scripts/05_prepare_analysis_data/sens/`. Their direct statistical controls are currently located alongside the sensor-average analyses in `scripts/06_statistical_analyses/sens/sensoravg/`. Correction routines remain embedded in analysis scripts; `scripts/common/` contains participant/age, parcel and rest-epoch helpers.
 
 ## Methods-to-code guide
 
@@ -266,12 +318,21 @@ Start MEG preprocessing with [config_rest.py](scripts/01_preprocessing_sensors/m
 
 ### Source workflow
 
+Running the LCMV reconstruction and parcel-PSD stage in
+[`lcmv_parcels_psd`](scripts/03_power_spectra/lcmv_parcels_psd/README.md)
+requires the ENIGMA-MEG pipeline to be installed in the active Python
+environment. The included `enigma_rest` code adapts that installation and
+imports its `enigmeg` package; it does not include the pipeline itself. Use
+the compatible modified ENIGMA-MEG installation used for these analyses.
+Activate that environment before running `run_enigma_rest.py`, including
+when submitting cluster jobs.
+
 Follow these source-analysis steps across stages 02–06 after configuring paths and supplying the required preprocessing/anatomical derivatives:
 
 1. [prep_bem_forward](scripts/02_preprocessing_sources/prep_bem_forward/) contains `config_camcanmeg_rest.py` and `send_pipeline_jobs.py`. The launcher submits selected MNE-BIDS-Pipeline steps to SLURM; its current active step is forward modelling, with a restricted participant/session selection. Existing FreeSurfer reconstructions are required; a standalone `recon-all` launcher is not included.
 2. [run_enigma_rest.py](scripts/03_power_spectra/lcmv_parcels_psd/run_enigma_rest.py) uses [RestProcess](scripts/03_power_spectra/lcmv_parcels_psd/enigma_rest/rest_process.py) to reuse preprocessed MEG, empty-room data, forward solutions and epoch selections for LCMV reconstruction and parcel PSD estimation. It supports local processing or resource-limited SLURM submission, with session/arm-specific paths.
 3. [fooof_on_parcels_rest.py](scripts/04_spectral_parameterisation/sources/fooof_on_parcels_rest.py) fits parcel spectra and writes fitted parameters and frequency-band tables. Settings select the fitting profile, interpolation and band definitions; processing supports local/cluster execution.
-4. [rest_band_tables.py](scripts/05_prepare_analysis_data/sources/rest_band_tables.py) combines session/arm outputs into dataset-by-parcel tables. [new_lmeF_perm_parcels_beta.py](scripts/06_statistical_analyses/source/omnibus/new_lmeF_perm_parcels_beta.py) performs parcel-wise age/sex omnibus testing and spatial permutation correction. The scripts in [parcelsavg](scripts/06_statistical_analyses/source/parcelsavg/) then select parcels using corrected statistics and fit averaged-response models.
+4. [rest_band_tables.py](scripts/05_prepare_analysis_data/sources/rest_band_tables.py) combines session/arm outputs into dataset-by-parcel tables. [lmeF_perm_parcels_rest.py](scripts/06_statistical_analyses/source/omnibus/lmeF_perm_parcels_rest.py) performs parcel-wise age/sex omnibus testing and spatial permutation correction. The scripts in [parcelsavg](scripts/06_statistical_analyses/source/parcelsavg/) then select parcels using corrected statistics and fit averaged-response models.
 
 The parcel-average entry points are:
 
@@ -290,6 +351,14 @@ The added [ECG model](scripts/06_statistical_analyses/sens/sensoravg/new_lme_sex
 Residualisation changes predictors and the interpretation of baseline coefficients while preserving the full model column space. The scripts note that raw-outcome block permutations do not preserve other nonzero effects; coefficient-specific inference under those alternatives requires validation.
 
 ### Covariate-age analysis
+
+Head-position and movement inputs are generated by
+`headcenter_createtsv.py` and `headmov_createtsv.py` in
+`scripts/05_prepare_analysis_data/covariates/`. They read external BIDS data
+and save intermediate TSVs to the Git-ignored `data/derivatives/covariates/`.
+`meglong_covariates_createtsv.py` reads those intermediates to assemble the
+common covariate table. See [the covariate preparation workflow](docs/workflow.md#prepare-the-common-covariates-table)
+for commands that save a review copy without replacing the existing table.
 
 [meglong_covariates_LME_age_updated.py](scripts/06_statistical_analyses/covariates/meglong_covariates_LME_age_updated.py) joins `meglong_covariates.tsv` to `meglong_rest_age.tsv`. It fits head x/y/z and movement using centred `A0 * dA` predictors and a participant random intercept. Time-invariant TIV is tested against baseline age by OLS with one observation per participant. These models do not include sex.
 
@@ -337,11 +406,18 @@ source TSV. All table scripts save a formatted TSV and a 300-dpi PNG using
 [table_style.py](scripts/09_tables/table_style.py). See the workflow and data
 dictionary for each output's parameters, models and saved correction columns.
 
+Raw BIDS datasets, existing anatomical reconstructions and other supplied
+upstream derivatives are external inputs. Processing performed by the data
+providers is outside the scope of this code repository. Availability and
+provenance of those inputs should be checked against the accompanying data
+release; this repository does not guarantee their inclusion in a future release.
+
 Raw recordings and large derivatives remain external. Local `data/raw/` and
 `data/derivatives/` are ignored. Generated figures belong in `results/figures/`,
 tables in `results/tables/`, with supplementary outputs in each directory's
 `supplementary/` subfolder. `results/statistical_results/` is reserved for
-statistical exports and is currently empty. Git ignores generated results except
+statistical exports and is the default parent directory for sleepiness results;
+its outputs are generated on execution. Git ignores generated results except
 `.gitkeep` placeholders. Many inherited scripts still write to external
 statistics/derivative directories, so configure their paths explicitly.
 
@@ -393,12 +469,37 @@ backend and an Xvfb virtual display; `xvfb-run` must be available.
 
 ## Environment and execution
 
-The [environment snapshot](environment.yml) was inherited from the 2026 workflow and has not been validated for this checkout:
+**Historical preprocessing and head covariates:** Sensor-level preprocessing
+and computation of the head-position and head-movement covariates used in the
+reported analyses were performed with the environment from the previous code
+repository, preserved here as [environment.yml](environment.yml). Use that
+historical environment when reproducing these steps; the newer
+`environment_pymer4.yml` and `environment_enigmameg.yml` exports describe
+separate analysis environments.
+
+The historical snapshot specifies MNE 1.9.0. MNE 1.12.1 uses a different
+sphere-fitting algorithm, so the same head-centre function call can produce
+different coordinates with the same recording. In a check of one recording,
+reproducing the MNE 1.9.0 fitting method with SciPy 1.15.2 recovered the saved
+sphere radius and head/device coordinates exactly. Keep the historical fitting
+method and dependency versions when reproducing the saved head-position
+covariates; do not replace them with results from the newer default fit.
+
+Use [environment_pymer4.yml](environment_pymer4.yml) as the common environment for most analyses, including the R/pymer4 statistical models. It also includes MNE-BIDS-Pipeline. Create and activate it with:
 
 ```bash
-conda env create -n camcan_meglongrest_2027 -f environment.yml
-conda activate camcan_meglongrest_2027
+conda env create -n maite_pymer4 -f environment_pymer4.yml
+conda activate maite_pymer4
 ```
+
+Use [environment_enigmameg.yml](environment_enigmameg.yml) for the ENIGMA-MEG LCMV reconstruction and parcel-PSD stage in `scripts/03_power_spectra/lcmv_parcels_psd/`:
+
+```bash
+conda env create -n enigma_meg -f environment_enigmameg.yml
+conda activate enigma_meg
+```
+
+These files record the exported environments; full pipeline execution has not been validated for this checkout.
 
 Source processing additionally relies on MNE-BIDS-Pipeline, FreeSurfer and the modified ENIGMA-MEG installation. Figure 4 rendering also requires nibabel, MNE and a working 3D backend/display configuration. Statistical models use R/pymer4, and the covariate-age analysis also uses statsmodels. Confirm compatible versions, including the specparam API used by the source-fitting script, before execution. Cluster launchers require the local SLURM/module setup.
 
@@ -406,7 +507,7 @@ Before running the imported workflows:
 
 - Configure data/derivative roots, participant/session selections, processing switches and resource limits in each script. `config/` is currently empty and is not read by the scripts.
 - Supply the external `maipy.mcgdirs` configuration. Some scripts still insert paths derived from the old directory layout or use hard-coded working-directory paths.
-- Resolve remaining helper imports, including `source.dataset`, `source.parcels` and `source.rest_epoch_config`. Only the dataset helper is currently included, at `scripts/common/dataset.py`; its new location is not yet integrated throughout the workflows.
-- Check relocated file references and profile-specific settings. The source-fitting script's current Finley JSON reference matches `scripts/04_spectral_parameterisation/sens/aperiodic_fitting_params_finley.json`; other inherited paths still require review.
+- Shared helpers are included in `scripts/common/`. STIER rejection, ENIGMA rest processing, parcel-table construction and source omnibus analysis import the repository helpers through `common`. Some other inherited scripts still use `source.dataset` and require integration.
+- Check relocated file references and profile-specific settings. The source-fitting script's current Finley JSON reference matches `scripts/04_spectral_parameterisation/aperiodic_fitting_params_finley.json`; other inherited paths still require review.
 
 The README describes available code and its current organisation. Full workflow validation, remaining figure/table mappings, manuscript citation, data-access instructions and a license remain to be completed.

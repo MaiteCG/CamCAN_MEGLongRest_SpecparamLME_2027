@@ -46,7 +46,7 @@ if FITTING_AS == "enigma":
     MIN_PEAK_HEIGHT = 0.05
     VERBOSE = False
 elif FITTING_AS == "finley":
-    JSON_FILE = CODE_ROOT / "sens" / "aperiodic_fitting_params_finley.json"
+    JSON_FILE = CODE_ROOT / "aperiodic_fitting_params_finley.json"
 else:
     raise ValueError(
         f"Unsupported FITTING_AS {FITTING_AS!r}; expected 'enigma' or 'finley'"
