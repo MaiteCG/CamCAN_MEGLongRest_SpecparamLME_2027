@@ -6,7 +6,7 @@ Research code for the updated CamCAN longitudinal resting-state MEG paper, cover
 
 The repository contains preprocessing and spectral-analysis code inherited from the 2026 repository, imported source-analysis scripts, and residualised sex-interaction models for source, sensor, ECG and empty-room data. The repository is organised into nine numbered stages, from preprocessing through manuscript figures and tables. Shared participant/age helpers and a separate analysis of age effects on head position, movement and total intracranial volume (TIV) are also included.
 
-The scripts retain settings and imports from the working analysis directories. Some helper modules and relocated paths still need integration before this is a standalone, reproducible pipeline; see [Environment and execution](#environment-and-execution). Analysis execution and result reproduction have not been validated for this checkout.
+The scripts retain settings and imports from the working analysis directories. Some helper modules and relocated paths still need integration before this is a standalone, reproducible pipeline; see [Environment and execution](#environment-and-execution). Full analysis-pipeline execution has not been validated for this checkout. Selected figure and table generation has been checked against saved results; see the per-output validation notes in [the workflow](docs/workflow.md).
 
 [Provenance](docs/provenance.md) and [layout changes](docs/methods_layout_changes.md) record the initial migration. Their descriptions of pending source imports and earlier paths are historical; the layout and entry points below describe the current checkout. The initial generic application scaffold is preserved in `docs/archive/initial_scaffold/`.
 
@@ -56,11 +56,26 @@ scripts/
 │   │       ├── prepare_figure_s04_source_data.py
 │   │       ├── prepare_figure_s05_source_data.py
 │   │       ├── prepare_figure_s06_source_data.py
-│   │       └── prepare_figure_s07_source_data.py
+│   │       ├── prepare_figure_s07_source_data.py
+│   │       ├── prepare_figure_s08_source_data.py
+│   │       └── prepare_figure_s09_source_data.py
 │   └── tables/
 │       ├── prepare_table_02_03_04_source_data.py
 │       └── supplementary/
-│           └── prepare_table_s02_source_data.py
+│           ├── prepare_table_s02_source_data.py
+│           ├── prepare_table_s03_source_data.py
+│           ├── prepare_table_s04_source_data.py
+│           ├── prepare_table_s05_source_data.py
+│           ├── prepare_table_s06_source_data.py
+│           ├── prepare_table_s07_source_data.py
+│           ├── prepare_table_s08_source_data.py
+│           ├── prepare_table_s09_source_data.py
+│           ├── prepare_table_s10_source_data.py
+│           ├── prepare_table_s11_source_data.py
+│           ├── prepare_table_s12_source_data.py
+│           ├── prepare_table_s13_source_data.py
+│           ├── prepare_table_s14_source_data.py
+│           └── prepare_table_s15_source_data.py
 ├── 08_figures/
 │   ├── figure_01.py
 │   ├── figure_02.py
@@ -72,14 +87,30 @@ scripts/
 │       ├── figure_s04.py
 │       ├── figure_s05.py
 │       ├── figure_s06.py
-│       └── figure_s07.py
+│       ├── figure_s07.py
+│       ├── figure_s08.py
+│       └── figure_s09.py
 ├── 09_tables/
 │   ├── table_01.py
 │   ├── table_02.py
 │   ├── table_03.py
 │   ├── table_04.py
+│   ├── table_style.py               # Shared publication PNG renderer
 │   └── supplementary/
-│       └── table_s02.py
+│       ├── table_s02.py
+│       ├── table_s03.py
+│       ├── table_s04.py
+│       ├── table_s05.py
+│       ├── table_s06.py
+│       ├── table_s07.py
+│       ├── table_s08.py
+│       ├── table_s09.py
+│       ├── table_s10.py
+│       ├── table_s11.py
+│       ├── table_s12.py
+│       ├── table_s13.py
+│       ├── table_s14.py
+│       └── table_s15.py
 └── common/
     └── dataset.py                   # Participant and age helpers
 data/
@@ -92,7 +123,31 @@ data/
 │   ├── figure_04_parcel_statistics.tsv
 │   ├── figure_04_parcel_averages.tsv
 │   ├── figure_04_age_effect_statistics.tsv
-│   └── supplementary/              # S02–S07 source CSVs and TSVs
+│   └── supplementary/              # Figure S02–S09 source data
+│       ├── figure_s02_p2_source_data.csv
+│       ├── figure_s02_p5_source_data.csv
+│       ├── figure_s03_r_squared_source_data.csv
+│       ├── figure_s03_theta_band_power_source_data.csv
+│       ├── figure_s03_theta_peak_freq_source_data.csv
+│       ├── figure_s04_barplot_summary_fixed.tsv
+│       ├── figure_s04_barplot_summary_knee.tsv
+│       ├── figure_s04_individual_values_fixed.tsv
+│       ├── figure_s04_individual_values_knee.tsv
+│       ├── figure_s04_lme_results_combined_grad.tsv
+│       ├── figure_s04_topography_means_fixed.tsv
+│       ├── figure_s04_topography_means_knee.tsv
+│       ├── figure_s05_p2_source_data.csv
+│       ├── figure_s05_p5_source_data.csv
+│       ├── figure_s06_source_data_grad.tsv
+│       ├── figure_s06_source_data_parcels.tsv
+│       ├── figure_s07_source_data.tsv
+│       ├── figure_s08_age_effect_statistics.tsv
+│       ├── figure_s08_bar_summaries.tsv
+│       ├── figure_s08_sensor_averages.tsv
+│       ├── figure_s08_sensor_statistics.tsv
+│       ├── figure_s09_age_effect_statistics.tsv
+│       ├── figure_s09_parcel_averages.tsv
+│       └── figure_s09_parcel_statistics.tsv
 ├── fieldtrip/
 │   └── template/
 │       └── layout/
@@ -101,7 +156,7 @@ data/
 │   └── fsaverage/
 │       ├── surf/                    # lh/rh inflated surfaces and curvature
 │       └── label/                   # lh/rh aparc_sub annotations
-└── tables_source_data/              # Four model variants per parameter
+└── tables_source_data/              # Main and supplementary statistics
     ├── table_02_exponent_basic.tsv
     ├── table_02_exponent_emptyroom.tsv
     ├── table_02_exponent_cardiac.tsv
@@ -122,8 +177,21 @@ data/
     ├── table_04_beta_frequency_emptyroom.tsv
     ├── table_04_beta_frequency_cardiac.tsv
     ├── table_04_beta_frequency_sixcovariate.tsv
-    └── supplementary/              # S02 empty-room gradiometer statistics
-        └── table_s02_source_data.tsv
+    └── supplementary/              # Table S02–S15 source data
+        ├── table_s02_source_data.tsv
+        ├── table_s03_source_data.tsv
+        ├── table_s04_source_data.tsv
+        ├── table_s05_source_data.tsv
+        ├── table_s06_source_data.tsv
+        ├── table_s07_source_data.tsv
+        ├── table_s08_source_data.tsv
+        ├── table_s09_source_data.tsv
+        ├── table_s10_source_data.tsv
+        ├── table_s11_source_data.tsv
+        ├── table_s12_source_data.tsv
+        ├── table_s13_source_data.tsv
+        ├── table_s14_source_data.tsv
+        └── table_s15_source_data.tsv
 results/
 ├── statistical_results/             # Reserved; currently empty
 ├── figures/
@@ -131,19 +199,45 @@ results/
 │   ├── Figure_02.png
 │   ├── Figure_03.png
 │   ├── Figure_04.png
-│   └── supplementary/              # Reserved; currently empty
+│   └── supplementary/
+│       ├── Figure_S02.png
+│       ├── Figure_S03.png
+│       ├── Figure_S04.png
+│       ├── Figure_S05.png
+│       ├── Figure_S06.png
+│       ├── Figure_S07.png
+│       ├── Figure_S08.png
+│       └── Figure_S09.png
 └── tables/
-    ├── Table_01.tsv
-    ├── Table_02.tsv
-    ├── Table_03.tsv
-    ├── Table_04.tsv
+    ├── Table_01.{tsv,png}
+    ├── Table_02.{tsv,png}
+    ├── Table_03.{tsv,png}
+    ├── Table_04.{tsv,png}
     └── supplementary/
-        └── Table_S02.tsv
+        ├── Table_S02.{tsv,png}
+        ├── Table_S03.{tsv,png}
+        ├── Table_S04.{tsv,png}
+        ├── Table_S05.{tsv,png}
+        ├── Table_S06.{tsv,png}
+        ├── Table_S07.{tsv,png}
+        ├── Table_S08.{tsv,png}
+        ├── Table_S09.{tsv,png}
+        ├── Table_S10.{tsv,png}
+        ├── Table_S11.{tsv,png}
+        ├── Table_S12.{tsv,png}
+        ├── Table_S13.{tsv,png}
+        ├── Table_S14.{tsv,png}
+        └── Table_S15.{tsv,png}
 config/                              # Placeholder only; contains .gitkeep
 docs/                                # Workflow, data dictionary and migration records
 └── archive/initial_scaffold/         # Historical generic application scaffold
 environment.yml                      # Inherited environment snapshot
 ```
+
+`{tsv,png}` denotes two same-basename output files. The tree includes local
+generated outputs; Git ignores `results/` contents except placeholders.
+Supplementary figures span S02–S09 and supplementary tables span S02–S15.
+
 
 Preprocessing and spectral fitting are separated by recording type. Sensor, ECG and empty-room group-table construction is under `scripts/05_prepare_analysis_data/sens/`. Their direct statistical controls are currently located alongside the sensor-average analyses in `scripts/06_statistical_analyses/sens/sensoravg/`. Correction routines remain embedded in analysis scripts; `scripts/common/` currently contains dataset helpers only.
 
@@ -232,6 +326,16 @@ and Figure 4 template surfaces/annotations are under
 The `data/tables_source_data/` directory contains unchanged corrected-statistics
 TSVs for Tables 2–4, named by table number and parameter. Copy them with
 [prepare_table_02_03_04_source_data.py](scripts/07_prepare_source_data/tables/prepare_table_02_03_04_source_data.py).
+Supplementary exporters under
+[scripts/07_prepare_source_data/figures/supplementary/](scripts/07_prepare_source_data/figures/supplementary/)
+and [scripts/07_prepare_source_data/tables/supplementary/](scripts/07_prepare_source_data/tables/supplementary/)
+prepare the S02–S09 figure and S02–S15 table source files in the corresponding
+`data/*_source_data/supplementary/` directories. Figure S08 exports four TSVs;
+Figure S09 exports three and reads the residualised basic-model analysis for
+its bars and full-precision annotations. Table S02–S15 each has one combined
+source TSV. All table scripts save a formatted TSV and a 300-dpi PNG using
+[table_style.py](scripts/09_tables/table_style.py). See the workflow and data
+dictionary for each output's parameters, models and saved correction columns.
 
 Raw recordings and large derivatives remain external. Local `data/raw/` and
 `data/derivatives/` are ignored. Generated figures belong in `results/figures/`,
@@ -241,7 +345,7 @@ statistical exports and is currently empty. Git ignores generated results except
 `.gitkeep` placeholders. Many inherited scripts still write to external
 statistics/derivative directories, so configure their paths explicitly.
 
-### Manuscript figures and Table 1
+### Manuscript figures and tables
 
 | Output | Entry point | Repository inputs |
 | --- | --- | --- |
@@ -249,10 +353,12 @@ statistics/derivative directories, so configure their paths explicitly.
 | `Figure_02.png` | [figure_02.py](scripts/08_figures/figure_02.py) | Figures 2/3 spectral TSVs and `data/common/meglong_rest_age.tsv` |
 | `Figure_03.png` | [figure_03.py](scripts/08_figures/figure_03.py) | Same inputs, using Figure 2's shared loader |
 | `Figure_04.png` | [figure_04.py](scripts/08_figures/figure_04.py) | Figure 4 TSVs and repository fsaverage assets |
-| `Table_01.tsv` | [table_01.py](scripts/09_tables/table_01.py) | `data/analysis_ready/demographics.tsv` |
-| `Table_02.tsv` | [table_02.py](scripts/09_tables/table_02.py) | Four `table_02_exponent_{model}.tsv` source files |
-| `Table_03.tsv` | [table_03.py](scripts/09_tables/table_03.py) | Eight alpha power/frequency source files |
-| `Table_04.tsv` | [table_04.py](scripts/09_tables/table_04.py) | Eight beta power/frequency source files |
+| `Table_01.tsv`, `Table_01.png` | [table_01.py](scripts/09_tables/table_01.py) | `data/analysis_ready/demographics.tsv` |
+| `Table_02.tsv`, `Table_02.png` | [table_02.py](scripts/09_tables/table_02.py) | Four `table_02_exponent_{model}.tsv` source files |
+| `Table_03.tsv`, `Table_03.png` | [table_03.py](scripts/09_tables/table_03.py) | Eight alpha power/frequency source files |
+| `Table_04.tsv`, `Table_04.png` | [table_04.py](scripts/09_tables/table_04.py) | Eight beta power/frequency source files |
+| `Figure_S02.png`–`Figure_S09.png` | [supplementary figure scripts](scripts/08_figures/supplementary/) | [Supplementary figure source data](data/figure_source_data/supplementary/); S09 also uses shared fsaverage assets |
+| `Table_S02.{tsv,png}`–`Table_S15.{tsv,png}` | [supplementary table scripts](scripts/09_tables/supplementary/) | [Supplementary table source data](data/tables_source_data/supplementary/) |
 
 Prepare demographics with
 [prepare_demographics.py](scripts/05_prepare_analysis_data/prepare_demographics.py).
@@ -262,12 +368,28 @@ and Figure 4 statistics/template assets with
 [prepare_figure_04_source_data.py](scripts/07_prepare_source_data/figures/prepare_figure_04_source_data.py).
 These preparation scripts read external BIDS/analysis derivatives using their
 configured paths. Figure scripts read the prepared repository inputs and save
-at 300 dpi. Figure 4 uses temporary panel images and retains only the combined PNG.
+at 300 dpi. Figures 4, S08 and S09 use temporary panel images and retain only their combined PNGs.
 The historical Figure R1 scripts and Figure 1 notebook are no longer included.
 See [workflow instructions](docs/workflow.md) and the
 [data dictionary](docs/data_dictionary.md) for commands, schemas and transformations;
 older filename references in historical descriptions should be checked against
 this directory map.
+
+
+**Note — brain rendering in the VS Code terminal:** For Figures 04 and S09,
+activate the analysis Python environment and run the following commands from
+this repository's root (`camcan_meglongrest_specparamlme_2027/`), after preparing
+the source data and fsaverage assets:
+
+```sh
+env MNE_3D_BACKEND=pyvistaqt PYVISTA_OFF_SCREEN=true QT_QPA_PLATFORM=xcb xvfb-run -a python scripts/08_figures/figure_04.py
+env MNE_3D_BACKEND=pyvistaqt PYVISTA_OFF_SCREEN=true QT_QPA_PLATFORM=xcb xvfb-run -a python scripts/08_figures/supplementary/figure_s09.py
+```
+
+The `env` prefix works in both Bash and csh/tcsh terminals and avoids the
+`MNE_3D_BACKEND=pyvistaqt: Command not found` error from Bash-style assignments
+in csh/tcsh. These commands use the active environment's `python`, the PyVistaQt
+backend and an Xvfb virtual display; `xvfb-run` must be available.
 
 ## Environment and execution
 

@@ -1,8 +1,9 @@
 """Format empty-room parameter age effects as Supplementary Table S02.
 
 Read data/tables_source_data/supplementary/table_s02_source_data.tsv and save
-results/tables/supplementary/Table_S02.tsv. Use the same numerical precision
-as Table 2, with one section per parameter and plain-text p-values.
+results/tables/supplementary/Table_S02.tsv and Table_S02.png. Use the same numerical precision
+as Table 2, with one section per parameter and plain-text TSV p-values.
+The PNG bolds significant corrected p-values using the shared table style.
 Display Corrected_p_megtype, the saved channel-type-specific correction,
 to match the supplied gradiometer table. No correction is recomputed.
 Statistics are read as saved; no fitting or p-value correction is performed.
@@ -22,6 +23,7 @@ if str(TABLES_DIR) not in sys.path:
     sys.path.insert(0, str(TABLES_DIR))
 
 from table_02 import AGE_EFFECTS, format_number
+from table_style import save_table_png
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
@@ -79,8 +81,8 @@ def read_source_data():
     return grouped
 
 
-def create_table():
-    """Return four columns with a parameter heading and three age-effect rows."""
+def create_table(bold_significant=False):
+    """Return formatted rows, optionally marking significant corrected p-values."""
     source_data = read_source_data()
     rows = [
         ["Parameter / Age effect", "Parameter Estimate, a.u./Hz p.a. (SE)",
@@ -91,22 +93,28 @@ def create_table():
         rows.append([label, "", "", ""])
         for effect in AGE_EFFECTS:
             values = effects[effect]
+            corrected = f"({format_number(values['Corrected_p'])})"
+            if bold_significant and values["Corrected_p"] < 0.05:
+                corrected = f"**{corrected}**"
             rows.append([
                 effect,
                 f"{format_number(values['Estimate'])} ({format_number(values['SE'])})",
                 f"{values['T-stat']:.2f} ({values['DF']:.1f})",
-                f"{format_number(values['P-val'])} ({format_number(values['Corrected_p'])})",
+                f"{format_number(values['P-val'])} {corrected}",
             ])
     return rows
 
 
 def main():
-    """Validate every source table, then save the formatted supplementary TSV."""
+    """Validate every source table, then save the formatted supplementary TSV and PNG."""
     rows = create_table()
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    save_table_png(create_table(bold_significant=True), OUTPUT_FILE.with_suffix(".png"),
+                   column_widths=[0.24, 0.30, 0.20, 0.26])
     with OUTPUT_FILE.open("w", newline="") as stream:
         csv.writer(stream, delimiter="\t").writerows(rows)
     print(f"Saved {OUTPUT_FILE}")
+    print(f"Saved {OUTPUT_FILE.with_suffix('.png')}")
 
 
 if __name__ == "__main__":

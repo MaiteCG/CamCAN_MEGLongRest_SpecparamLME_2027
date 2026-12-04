@@ -4,13 +4,15 @@ Run from the repository root:
     python scripts/09_tables/table_03.py
 
 Read the eight table_03_alpha_{power,frequency}_{model}.tsv source files and
-save results/tables/Table_03.tsv. Use Table 2's numerical formatting and source
+save results/tables/Table_03.tsv and Table_03.png. Use Table 2's numerical formatting and source
 validation. Corrected p-values below 0.05 have Markdown bold markers; TSV
 cannot store native font styling. No models or corrections are recomputed.
 """
 
 import csv
 from pathlib import Path
+
+from table_style import save_table_png
 
 from table_02 import AGE_EFFECTS, format_number, read_age_effects
 
@@ -70,12 +72,17 @@ def create_table():
 
 
 def main():
-    """Validate all eight sources, then write Table 3 without altering inputs."""
+    """Validate all eight sources, then write Table 3 TSV and PNG without altering inputs."""
     rows = create_table()
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    save_table_png(rows, OUTPUT_FILE.with_suffix(".png"),
+                   header_rows=(0, 1, 2),
+                   column_widths=[0.14, 0.17, 0.12, 0.14, 0.17, 0.12, 0.14],
+                   figure_width=21)
     with OUTPUT_FILE.open("w", newline="") as stream:
         csv.writer(stream, delimiter="\t").writerows(rows)
     print(f"Saved {OUTPUT_FILE}")
+    print(f"Saved {OUTPUT_FILE.with_suffix('.png')}")
 
 
 if __name__ == "__main__":

@@ -3,13 +3,15 @@
 Run from the repository root:
     python scripts/09_tables/table_01.py
 
-Read data/analysis_ready/demographics.tsv and save results/tables/Table_01.tsv.
+Read data/analysis_ready/demographics.tsv and save results/tables/Table_01.tsv and Table_01.png.
 Calculations and formatting follow table01_source_data_and_script.py.
 """
 
 from pathlib import Path
 
 import pandas as pd
+
+from table_style import save_table_png
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -54,7 +56,7 @@ def create_table(merged_df):
             )
         table_df[f"Phase_{phase}"] = [
             merged_df["subject"].nunique(),
-            f"{age.min().astype(int)} - {age.max().astype(int)} "
+            f"{int(age.min())} - {int(age.max())} "
             f"({age.mean():.1f} +/- {age.std():.1f})",
             f"{(sex == 'Male').sum()}/{(sex == 'Female').sum()}/"
             f"{(sex == 'Other').sum()}",
@@ -73,8 +75,12 @@ def main():
     merged_df = pd.read_csv(DEMOGRAPHICS_FILE, sep="\t")
     table_df = create_table(merged_df)
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    rows = [list(table_df.columns), *table_df.astype(str).values.tolist()]
+    save_table_png(rows, OUTPUT_FILE.with_suffix(".png"),
+                   column_widths=[0.50, 0.25, 0.25])
     table_df.to_csv(OUTPUT_FILE, sep="\t", index=False)
     print(f"Saved Table 1 to {OUTPUT_FILE}")
+    print(f"Saved {OUTPUT_FILE.with_suffix('.png')}")
 
 
 if __name__ == "__main__":

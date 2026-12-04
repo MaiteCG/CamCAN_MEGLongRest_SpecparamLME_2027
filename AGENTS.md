@@ -106,11 +106,26 @@ scripts/
 │   │       ├── prepare_figure_s04_source_data.py
 │   │       ├── prepare_figure_s05_source_data.py
 │   │       ├── prepare_figure_s06_source_data.py
-│   │       └── prepare_figure_s07_source_data.py
+│   │       ├── prepare_figure_s07_source_data.py
+│   │       ├── prepare_figure_s08_source_data.py
+│   │       └── prepare_figure_s09_source_data.py
 │   └── tables/
 │       ├── prepare_table_02_03_04_source_data.py
 │       └── supplementary/
-│           └── prepare_table_s02_source_data.py
+│           ├── prepare_table_s02_source_data.py
+│           ├── prepare_table_s03_source_data.py
+│           ├── prepare_table_s04_source_data.py
+│           ├── prepare_table_s05_source_data.py
+│           ├── prepare_table_s06_source_data.py
+│           ├── prepare_table_s07_source_data.py
+│           ├── prepare_table_s08_source_data.py
+│           ├── prepare_table_s09_source_data.py
+│           ├── prepare_table_s10_source_data.py
+│           ├── prepare_table_s11_source_data.py
+│           ├── prepare_table_s12_source_data.py
+│           ├── prepare_table_s13_source_data.py
+│           ├── prepare_table_s14_source_data.py
+│           └── prepare_table_s15_source_data.py
 ├── 08_figures/
 │   ├── figure_01.py
 │   ├── figure_02.py
@@ -122,14 +137,30 @@ scripts/
 │       ├── figure_s04.py
 │       ├── figure_s05.py
 │       ├── figure_s06.py
-│       └── figure_s07.py
+│       ├── figure_s07.py
+│       ├── figure_s08.py
+│       └── figure_s09.py
 ├── 09_tables/
 │   ├── table_01.py
 │   ├── table_02.py
 │   ├── table_03.py
 │   ├── table_04.py
+│   ├── table_style.py               # Shared publication PNG renderer
 │   └── supplementary/
-│       └── table_s02.py
+│       ├── table_s02.py
+│       ├── table_s03.py
+│       ├── table_s04.py
+│       ├── table_s05.py
+│       ├── table_s06.py
+│       ├── table_s07.py
+│       ├── table_s08.py
+│       ├── table_s09.py
+│       ├── table_s10.py
+│       ├── table_s11.py
+│       ├── table_s12.py
+│       ├── table_s13.py
+│       ├── table_s14.py
+│       └── table_s15.py
 └── common/
     └── dataset.py                   # Participant and age helpers
 data/
@@ -142,7 +173,31 @@ data/
 │   ├── figure_04_parcel_statistics.tsv
 │   ├── figure_04_parcel_averages.tsv
 │   ├── figure_04_age_effect_statistics.tsv
-│   └── supplementary/              # S02–S07 source CSVs and TSVs
+│   └── supplementary/              # Figure S02–S09 source data
+│       ├── figure_s02_p2_source_data.csv
+│       ├── figure_s02_p5_source_data.csv
+│       ├── figure_s03_r_squared_source_data.csv
+│       ├── figure_s03_theta_band_power_source_data.csv
+│       ├── figure_s03_theta_peak_freq_source_data.csv
+│       ├── figure_s04_barplot_summary_fixed.tsv
+│       ├── figure_s04_barplot_summary_knee.tsv
+│       ├── figure_s04_individual_values_fixed.tsv
+│       ├── figure_s04_individual_values_knee.tsv
+│       ├── figure_s04_lme_results_combined_grad.tsv
+│       ├── figure_s04_topography_means_fixed.tsv
+│       ├── figure_s04_topography_means_knee.tsv
+│       ├── figure_s05_p2_source_data.csv
+│       ├── figure_s05_p5_source_data.csv
+│       ├── figure_s06_source_data_grad.tsv
+│       ├── figure_s06_source_data_parcels.tsv
+│       ├── figure_s07_source_data.tsv
+│       ├── figure_s08_age_effect_statistics.tsv
+│       ├── figure_s08_bar_summaries.tsv
+│       ├── figure_s08_sensor_averages.tsv
+│       ├── figure_s08_sensor_statistics.tsv
+│       ├── figure_s09_age_effect_statistics.tsv
+│       ├── figure_s09_parcel_averages.tsv
+│       └── figure_s09_parcel_statistics.tsv
 ├── fieldtrip/
 │   └── template/
 │       └── layout/
@@ -151,7 +206,7 @@ data/
 │   └── fsaverage/
 │       ├── surf/                    # lh/rh inflated surfaces and curvature
 │       └── label/                   # lh/rh aparc_sub annotations
-└── tables_source_data/              # Four model variants per parameter
+└── tables_source_data/              # Main and supplementary statistics
     ├── table_02_exponent_basic.tsv
     ├── table_02_exponent_emptyroom.tsv
     ├── table_02_exponent_cardiac.tsv
@@ -172,8 +227,21 @@ data/
     ├── table_04_beta_frequency_emptyroom.tsv
     ├── table_04_beta_frequency_cardiac.tsv
     ├── table_04_beta_frequency_sixcovariate.tsv
-    └── supplementary/              # S02 empty-room gradiometer statistics
-        └── table_s02_source_data.tsv
+    └── supplementary/              # Table S02–S15 source data
+        ├── table_s02_source_data.tsv
+        ├── table_s03_source_data.tsv
+        ├── table_s04_source_data.tsv
+        ├── table_s05_source_data.tsv
+        ├── table_s06_source_data.tsv
+        ├── table_s07_source_data.tsv
+        ├── table_s08_source_data.tsv
+        ├── table_s09_source_data.tsv
+        ├── table_s10_source_data.tsv
+        ├── table_s11_source_data.tsv
+        ├── table_s12_source_data.tsv
+        ├── table_s13_source_data.tsv
+        ├── table_s14_source_data.tsv
+        └── table_s15_source_data.tsv
 results/
 ├── statistical_results/             # Reserved; currently empty
 ├── figures/
@@ -181,21 +249,47 @@ results/
 │   ├── Figure_02.png
 │   ├── Figure_03.png
 │   ├── Figure_04.png
-│   └── supplementary/              # Reserved; currently empty
+│   └── supplementary/
+│       ├── Figure_S02.png
+│       ├── Figure_S03.png
+│       ├── Figure_S04.png
+│       ├── Figure_S05.png
+│       ├── Figure_S06.png
+│       ├── Figure_S07.png
+│       ├── Figure_S08.png
+│       └── Figure_S09.png
 └── tables/
-    ├── Table_01.tsv
-    ├── Table_02.tsv
-    ├── Table_03.tsv
-    ├── Table_04.tsv
+    ├── Table_01.{tsv,png}
+    ├── Table_02.{tsv,png}
+    ├── Table_03.{tsv,png}
+    ├── Table_04.{tsv,png}
     └── supplementary/
-        └── Table_S02.tsv
+        ├── Table_S02.{tsv,png}
+        ├── Table_S03.{tsv,png}
+        ├── Table_S04.{tsv,png}
+        ├── Table_S05.{tsv,png}
+        ├── Table_S06.{tsv,png}
+        ├── Table_S07.{tsv,png}
+        ├── Table_S08.{tsv,png}
+        ├── Table_S09.{tsv,png}
+        ├── Table_S10.{tsv,png}
+        ├── Table_S11.{tsv,png}
+        ├── Table_S12.{tsv,png}
+        ├── Table_S13.{tsv,png}
+        ├── Table_S14.{tsv,png}
+        └── Table_S15.{tsv,png}
 config/                              # Placeholder only; contains .gitkeep
 docs/                                # Workflow, data dictionary and migration records
 └── archive/initial_scaffold/         # Historical generic application scaffold
 environment.yml                      # Inherited environment snapshot
 ```
 
-Folder numbering gives the broad workflow. Covariate construction and group/parcel table assembly are in stage 05; covariate-age models and source/sensor inference are in stage 06. Demographics follow `scripts/05_prepare_analysis_data/prepare_demographics.py` → `data/analysis_ready/demographics.tsv` → `scripts/09_tables/table_01.py` → `results/tables/Table_01.tsv`. The combined Table 1 script, Figure R1 scripts and Figure 1 notebook are no longer present in this checkout. Current figure entry points are `scripts/08_figures/figure_01.py` through `figure_04.py`; figure source-data exporters are under stage 07. Figure 4 panel images are temporary and only the combined PNG is retained.
+`{tsv,png}` denotes two same-basename output files. The tree includes local
+generated outputs; Git ignores `results/` contents except placeholders.
+Supplementary figures span S02–S09 and supplementary tables span S02–S15.
+
+
+Folder numbering gives the broad workflow. Covariate construction and group/parcel table assembly are in stage 05; covariate-age models and source/sensor inference are in stage 06. Demographics follow `scripts/05_prepare_analysis_data/prepare_demographics.py` → `data/analysis_ready/demographics.tsv` → `scripts/09_tables/table_01.py` → `results/tables/Table_01.tsv`. The combined Table 1 script, Figure R1 scripts and Figure 1 notebook are no longer present in this checkout. Current figure entry points are `scripts/08_figures/figure_01.py` through `figure_04.py`, plus `supplementary/figure_s02.py` through `figure_s09.py`; figure source-data exporters are under stage 07. Table entry points cover Tables 01–04 and S02–S15, and use `scripts/09_tables/table_style.py` to generate PNG companions to their formatted TSVs. Figures 4, S08 and S09 use temporary panel images and retain only their combined PNGs.
 
 Empty directories shown above exist locally but are not necessarily preserved by Git. Add placeholders only when needed to preserve intended destinations. Do not treat an empty stage as an implemented workflow.
 
@@ -207,7 +301,7 @@ Use `data/common/` for the included common TSV inputs, `data/analysis_ready/` fo
 - Several scripts retain `source.dataset` imports although the included helper is `scripts/common/dataset.py`. `source.parcels` and `source.rest_epoch_config` are also referenced but are not included in this repository. Do not silently resolve these from neighbouring working repositories.
 - External `maipy.mcgdirs`, hard-coded filesystem roots and old `sys.path` calculations remain in use. Inspect each entry point before execution; `config/` is not yet a central configuration system.
 - The Finley settings file is `scripts/04_spectral_parameterisation/sens/aperiodic_fitting_params_finley.json`, matching the current source-fitting script's Finley reference. Check other profile-specific references separately and preserve scientific settings when repairing paths.
-- The migration documents record older layouts. `docs/workflow.md` covers demographics, Table 1 and Figures 1–4, and `docs/data_dictionary.md` describes demographics and figure source data; these do not yet cover the full analysis workflow. Some documentation and docstrings still refer to removed historical scripts or previous exporter filenames. Check the filesystem and code when documentation disagrees.
+- The migration documents record older layouts. `docs/workflow.md` and `docs/data_dictionary.md` cover demographics, Figures 1–4 and S02–S09, and Tables 1–4 and S02–S15. They document the prepared manuscript outputs rather than a validated end-to-end analysis pipeline. Some documentation and docstrings still refer to removed historical scripts or previous exporter filenames. Check the filesystem and code when documentation disagrees.
 - `docs/archive/initial_scaffold/` is historical material, not the active workflow, dependency specification or test suite.
 
 Avoid unnecessary duplication of scripts or datasets.
@@ -241,6 +335,30 @@ plt.rcParams["font.sans-serif"] = ["Nimbus Sans"]
 Use `import matplotlib.pyplot as plt`. Apply these settings after any style/theme configuration that could override them, including inside a local `plt.rc_context` when used. Preserve these settings when creating, extracting or refactoring figure scripts.
 
 Keep these font settings active through rendering and `savefig`. If a local `plt.rc_context` is used, save the figure inside that context or explicitly assign Nimbus Sans to the text artists; returning the figure and saving after the context exits can resolve generic `sans-serif` text using a different font.
+
+
+### Publication table PNGs
+
+- Every current and future manuscript table script must save both its formatted
+  TSV and a publication PNG with the same basename in `results/tables/` (or
+  `results/tables/supplementary/` for supplementary tables).
+- Use `scripts/09_tables/table_style.py::save_table_png` to retain the approved
+  Supplementary Table S03 appearance: Nimbus Sans, 11-point text, white background,
+  bold headings and first-column labels, light-grey section rows, a thin rule
+  below the column headings, and no body grid lines. Save at 300 dpi.
+- Adapt figure width, column widths, header rows and height to the table content;
+  keep grouped headings legible and avoid clipped or overlapping text.
+- Render scientific notation with multiplication signs and superscript exponents.
+  Bold corrected p-values below 0.05 using the saved numerical correction values,
+  without changing the correction column or family selected by that table.
+  The renderer supports inline `**...**` markers for this display styling.
+- Keep numerical calculations, source-data precision and existing TSV formatting
+  unchanged when adding PNG output. Apply display styling to a separate copy of
+  formatted rows if necessary, as in S02.
+- Keep the shared renderer's Nimbus Sans settings active through `savefig`.
+  New table scripts should reuse this renderer rather than duplicate its styling.
+- When changing table rendering, regenerate the affected PNGs, visually inspect
+  the layouts, and verify that the numerical TSV contents are unchanged.
 
 ## 6. Data and output conventions
 

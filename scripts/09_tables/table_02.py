@@ -4,7 +4,7 @@ Run from the repository root:
     python scripts/09_tables/table_02.py
 
 Read data/tables_source_data/table_02_exponent_{model}.tsv and save
-results/tables/Table_02.tsv. Corrected p-values below 0.05 have Markdown bold
+results/tables/Table_02.tsv and Table_02.png. Corrected p-values below 0.05 have Markdown bold
 markers; TSV does not support native font styling. No models or corrections
 are recomputed, and source data remain unchanged.
 """
@@ -13,6 +13,8 @@ import csv
 from decimal import Decimal
 import math
 from pathlib import Path
+
+from table_style import save_table_png
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -115,9 +117,12 @@ def main():
     """Validate all four sources before writing the publication-formatted TSV."""
     rows = create_table()
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    save_table_png(rows, OUTPUT_FILE.with_suffix(".png"),
+                   header_rows=(1,), column_widths=[0.24, 0.30, 0.20, 0.26])
     with OUTPUT_FILE.open("w", newline="") as stream:
         csv.writer(stream, delimiter="\t").writerows(rows)
     print(f"Saved {OUTPUT_FILE}")
+    print(f"Saved {OUTPUT_FILE.with_suffix('.png')}")
 
 
 if __name__ == "__main__":
